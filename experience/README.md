@@ -68,7 +68,6 @@ knowledge/d365fo-coding-experience/
 | `basic/table/table-methods.md` | 常用表方法（用户口述：find / exist / 外键表名方法 / InitFrom / 标准方法职责分工） |
 | `basic/table/book-ax2009-tables.md` | 《AX 2009 企业开发指南》第 3 章表经验摘录（13 节：同步/属性/缓存/表变量/字段组/RecId/跨公司/索引/表方法/关联/临时表/Map/视图；AX2009 版本差异已标注） |
 | `basic/class/sysoperation-batch.md` | SysOperation 批处理与数据清理作业（菜单项双件套惯例 / Validatable+Initializable 接口 / 契约参数基础类型+Attribute / 清理删除策略 / 元数据检索坑点） |
-| `basic/common/xpp-conventions.md` | X++ 编码约定（参数下划线前缀等） |
 
 ### 业务（business/）
 
