@@ -68,3 +68,21 @@
 
 - **来源**：用户口述，2026-12-03
 - **与规范的关系**：不冲突，是规范"表层代码严格限于表自身相关逻辑（find/exist/validate 等）"的粒度细化。
+
+## 覆盖系统方法的细节与坑（AX2009 书摘印证，书页 69–75）
+- **场景**：实际覆盖 initValue/validateField/modifiedField/validateWrite 等方法时的实现细节——上表分工的"怎么写对"。
+- **经验**：
+  1. 覆盖系统方法**必须 `super()`**（否则父类逻辑失效）；所有表实例的系统方法继承自 xRecord。
+  2. 书的 find/exist 版本均带 `index hint`（InventTable 用 `ItemIdx`）：find 里 `inventTable.selectForUpdate(_update)` 先行 + 空键短路；exist 是 `return itemId && (select RecId from inventTable index hint ItemIdx where ...).RecId != 0;`——与上面两节的样板一致（样板 exist 用 `PurchIdx`）。书称"应为所有表实现 find/exist，是 AX 标准范式要求，但非强制"。
+  3. `initValue()`：窗体新建行自动调用；**纯代码新建记录时不会自动调用，必须显式调用**——流水号/单据编号/默认值放这里要特别注意调用路径。
+  4. `validateField(fieldId)`：字段值改变并失去焦点时触发；先 `super()`（外键/必填合法性由父类校验），再针对 `fieldNum(表,字段)` 判断，失败用 `checkFailed()`。
+  5. `modifiedField(fieldId)`：**validateField 返回 true 才触发**；用于基于该字段的联动赋值（改客户账号→同步发票账号）。这条解释了上面职责分工里"变化后动手 vs 变化后把关"的先后顺序。
+  6. `validateWrite()`：保存前触发，返回 false 阻止保存；跨字段一致性校验放这里（示例：发票账户币种 == 本表币种）。
+  7. `insert()/update()`：如覆盖，代码放 `super()` 前/后语义不同（super 前尚未落库）；书建议把同步数据的代码挪到这两个方法里。
+  8. **`write()` 系统永不自动触发**（只能代码显式调），弊大于利——"最好忘记它的存在"，校验/同步别放这里。
+  9. `validateDelete()/delete()`：删除前校验（`checkFailed` 阻止），`delete()` 里 super 前后分别表示"尚未删/已删"。
+  10. `orig()`：取最后一次提交到 DB 的记录值，用于对比修改前后（如 modifiedField 里打印旧值/新值）。
+  11. `aosValidateDelete/Insert/Read/Update`：AOS 层验证，由 insert/update 的 super 调用，返回 false 抛 Exception::Error。
+- **代码**：`code/xpp-book-table-methods.xpp`
+- **来源**：《AX 2009 企业开发指南》第 3 章书摘（2026-12-03 提取，2026-12-04 并入本文件）
+- **与规范的关系**：不冲突，且印证用户口述的职责分工；补充 super()、触发顺序、initValue 代码路径三个坑。

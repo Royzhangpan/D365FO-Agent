@@ -65,9 +65,17 @@ knowledge/d365fo-coding-experience/
 
 | 文件 | 主题 |
 |---|---|
-| `basic/table/table-methods.md` | 常用表方法（用户口述：find / exist / 外键表名方法 / InitFrom / 标准方法职责分工） |
-| `basic/table/book-ax2009-tables.md` | 《AX 2009 企业开发指南》第 3 章表经验摘录（13 节：同步/属性/缓存/表变量/字段组/RecId/跨公司/索引/表方法/关联/临时表/Map/视图；AX2009 版本差异已标注） |
+| `basic/table/table-properties.md` | 表属性（数据字典同步 / 创建与命名惯例 / 表属性要点） |
+| `basic/table/table-fields.md` | 表字段（新建字段四法 / 字段组 AutoReport/AutoLookup / 系统字段产生条件 / RecId/recVersion） |
+| `basic/table/table-methods.md` | 表方法（find / exist / 外键表名方法 / InitFrom / 标准方法职责分工 + 覆盖系统方法的细节与坑） |
+| `basic/table/table-indexes.md` | 表索引（主索引 vs 聚簇索引 / ≤10 个索引 / DataAreaId 自动入索引） |
+| `basic/table/table-cache.md` | 表缓存（命中 4 条件 / forupdate / EntireTable / SysFlushData） |
+| `basic/table/table-buffer.md` | 表缓冲区运行时语义（表变量引用/data()/buf2buf / 临时表 setTmp/TTS/doInsert） |
+| `basic/table/table-relations.md` | 表关联与删除（Relations / 多态与通用关联 / DeleteActions 四类型） |
 | `basic/class/sysoperation-batch.md` | SysOperation 批处理与数据清理作业（菜单项双件套惯例 / Validatable+Initializable 接口 / 契约参数基础类型+Attribute / 清理删除策略 / 元数据检索坑点） |
+| `basic/common/cross-company.md` | 跨公司（changeCompany 清缓存 / crossCompany / 虚拟公司共享规则） |
+| `basic/map/map.md` | 表映射 Map（字段映射复用 / AddressMap 范例） |
+| `basic/view/view.md` | 视图 View（四节点 / 聚合自动 Group by / 只读） |
 
 ### 业务（business/）
 
