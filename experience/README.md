@@ -82,6 +82,7 @@ knowledge/d365fo-coding-experience/
 | 文件 | 主题 |
 |---|---|
 | `business/purchasing/purch-line-registration.md` | 采购订单行收货登记（InventTransWMS_Register 五步模式：行定位→维度覆盖→登记器初始化→登记行赋值→updateInvent；staging 表驱动） |
+| `business/finance/cust-auto-settlement.md` | 客户未结交易自动结算（CustVendOpenTransManager：符号定方向 / PostingProfile 一致 / SpecTrans 防重标记 / 循环内重读剩余金额 / 指定结算过账日期） |
 
 ### 项目级（projects/<模型名>/，仅对应项目上下文使用）
 
@@ -99,3 +100,4 @@ knowledge/d365fo-coding-experience/
 - `xpp-book-temporary.xpp`：setTmp / doInsert / TTS / 传址
 - `sysoperation-contract-attributes.xpp`：契约成员基础类型 + Label/HelpText Attribute 样板
 - `purch-line-registration.xpp`：采购行收货登记（InventTransWMS_Register 模式）
+- `cust-auto-settlement.xpp`：客户未结交易自动结算（CustVendOpenTransManager 模式）

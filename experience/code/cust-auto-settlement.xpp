@@ -1,0 +1,88 @@
+// 客户未结交易自动结算示例 —— 用户口述，2026-12-04
+// （AOT 元素引用按规范大小写规范化：Custtransopen→CustTransOpen、Custtrans→CustTrans、
+//   custVendOpenTransManager::construct→CustVendOpenTransManager::construct；变量名保持原稿）
+static void hsoAutoSettlement(RefRecId _custTransOpenRecId,
+    TransDate _settleDate = DateTimeUtil::getSystemDate(DateTimeUtil::getUserPreferredTimeZone()),
+    TransDate _fromDate = dateNull(),
+    TransDate _toDate = dateMax())
+{
+    CustTransOpen custtransopenfrom = CustTransOpen::find(_custTransOpenRecId);
+    CustTable custtable = CustTable::find(custtransopenfrom.AccountNum);
+    CustTransOpen custtransopento;
+    CustTrans custTransfrom;
+    CustTrans custTrans;
+    amount totalAmount;
+    CustVendOpenTransManager SettleManager;
+    SettleManager = CustVendOpenTransManager::construct(custtable);
+    SpecTrans specTrans;
+
+    ttsbegin;
+    custTransfrom = CustTrans::find(custtransopenfrom.RefRecId);
+    totalAmount = custtransopenfrom.AmountCur;
+    if(totalAmount > 0)
+    {
+        while select custtransopento
+            order by TransDate Asc
+            where custtransopento.AccountNum == custtransopenfrom.AccountNum
+            && custtransopento.AmountCur < 0
+            && custtransopento.TransDate >= _fromDate
+            && custtransopento.TransDate <= _toDate
+            join custTrans
+            order by invoice
+            where custTrans.AccountNum == custtransopento.AccountNum
+            &&  custTrans.RecId == custtransopento.RefRecId
+            &&  custTrans.PostingProfile == custTransfrom.PostingProfile
+            notexists join specTrans
+            where specTrans.RefCompany == custtransopento.DataAreaId
+            && specTrans.RefTableId == custtransopento.TableId
+            && specTrans.RefRecId == custtransopento.RecId
+        {
+            custtransopenfrom = CustTransOpen::find(_custTransOpenRecId);
+            totalAmount = custtransopenfrom.AmountCur;
+            if(totalAmount == 0)
+            {
+                break;
+            }
+
+            SettleManager.updateTransMarked(custtransopenfrom, true);
+            SettleManager.updateTransMarked(custtransopento, true);
+            SettleManager.parmSettlePostingType(SettleDatePrinc::SelectDate);
+            SettleManager.parmSettlePostingDate(_settleDate);
+            SettleManager.settleMarkedTrans();
+        }
+    }
+
+    else if(totalAmount < 0)
+    {
+        while select custtransopento
+            order by TransDate Asc
+            where custtransopento.AccountNum == custtransopenfrom.AccountNum
+            &&     custtransopento.AmountCur > 0
+            && custtransopento.TransDate >= _fromDate
+            && custtransopento.TransDate <= _toDate
+            join custTrans
+            order by invoice
+            where custTrans.AccountNum == custtransopento.AccountNum
+            && custTrans.RecId == custtransopento.RefRecId
+            &&  custTrans.PostingProfile == custTransfrom.PostingProfile
+            notexists join specTrans
+            where specTrans.RefCompany == custtransopento.DataAreaId
+            && specTrans.RefTableId == custtransopento.TableId
+            && specTrans.RefRecId == custtransopento.RecId
+        {
+            custtransopenfrom = CustTransOpen::find(_custTransOpenRecId);
+            totalAmount = custtransopenfrom.AmountCur;
+            if(totalAmount == 0)
+            {
+                break;
+            }
+
+            SettleManager.updateTransMarked(custtransopenfrom, true);
+            SettleManager.updateTransMarked(custtransopento, true);
+            SettleManager.parmSettlePostingType(SettleDatePrinc::SelectDate);
+            SettleManager.parmSettlePostingDate(_settleDate);
+            SettleManager.settleMarkedTrans();
+        }
+    }
+    ttscommit;
+}
