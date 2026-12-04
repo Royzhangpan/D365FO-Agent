@@ -74,6 +74,7 @@ knowledge/d365fo-coding-experience/
 | `basic/table/table-relations.md` | 表关联与删除（Relations / 多态与通用关联 / DeleteActions 四类型） |
 | `basic/class/sysoperation-batch.md` | SysOperation 批处理与数据清理作业（菜单项双件套惯例 / Validatable+Initializable 接口 / 契约参数基础类型+Attribute / 清理删除策略 / 元数据检索坑点） |
 | `basic/common/cross-company.md` | 跨公司（changeCompany 清缓存 / crossCompany / 虚拟公司共享规则） |
+| `basic/common/invent-dimension.md` | 新增/扩展库存维度（跨 EDT / 维度值表 / InventDim / 库存表 / 宏 / InventDimCtrl_Frm / 升级脚本的改动清单；宏漏改与缓存不清等坑） |
 | `basic/form/form-methods.md` | 窗体方法与全局实例（element/`_ds`/`_q`/`_qR` 隐式 API、方法清单与触发时机、编码位置分工） |
 | `basic/form/form-datasource.md` | 窗体数据源（关联与 LinkType / 动态关联 clearDynalinks / 三级访问控制 / range+RangeStatus / DS 建记录三步） |
 | `basic/form/form-controls.md` | 控件与 Grid 交互（控件选型表 / 多选取行 / Map 虚拟勾选列 / displayOption 行色 / 屏蔽排序 / 分割与模式窗体 / SysOperationProgress） |
@@ -93,7 +94,7 @@ knowledge/d365fo-coding-experience/
 |---|---|
 | `business/purchasing/purch-line-registration.md` | 采购订单行收货登记（InventTransWMS_Register 五步模式：行定位→维度覆盖→登记器初始化→登记行赋值→updateInvent；staging 表驱动） |
 | `business/finance/cust-auto-settlement.md` | 客户未结交易自动结算（CustVendOpenTransManager：符号定方向 / PostingProfile 一致 / SpecTrans 防重标记 / 循环内重读剩余金额 / 指定结算过账日期） |
-| `business/inventory/invent-dimension.md` | 新增/扩展库存维度（改动清单：EDT/维度表/InventDim/库存表/宏/InventDimCtrl_Frm/升级脚本；宏漏改与缓存不清等坑） |
+
 
 ### 项目级（projects/<模型名>/，仅对应项目上下文使用）
 
