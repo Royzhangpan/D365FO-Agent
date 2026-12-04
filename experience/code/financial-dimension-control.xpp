@@ -23,11 +23,13 @@
 //                + LedgerJournalTransDaily.LedgerJournalTrans_AccountType
 //
 // ③ 只有财务维度（不含科目）
-//    控件类型 : SegmentedEntry（按 controller 类族推断，未取到窗体实例）
-//    数据源字段: DefaultDimension      （Int64，EDT DimensionDefault）
-//    Controller: DimensionEntryController（newForExtendedDataTypeName('DimensionDefault')）
-//    参考      : SalesTable 财务维度 Tab（TabFinancialDimensionLine 在窗体扩展里，本体元数据查不到）
-//              表字段 SalesTable.DefaultDimension = Int64 已确认
+//    控件类型 : 【自定义控件 Custom】，FormControl class = DimensionEntryControl
+//    控件名    : DimensionEntryControlLine（全系统统一命名，数十个窗体复用）
+//    绑定字段  : DefaultDimension      （Int64，EDT DimensionDefault）
+//    内部控制器: DimensionEntryController（newForExtendedDataTypeName('DimensionDefault')）
+//    参考      : SalesTable.DimensionEntryControlLine
+//    XREF 证据 : Form/SalesTable/FormDesign/FormDesign/FormContainerControl/
+//               DimensionEntryControlLine/FormControlExtension/DimensionEntryControl
 //
 // 共同点：三个字段存的都是【维度组合 RecId】(Int64)，不是文本。
 //         注意 LedgerJournalTrans 没有 AccountNum 物理字段 ——
@@ -95,24 +97,31 @@ public boolean modified()
 }
 
 // ------------------------------------------------------------
-// 4. ③形态：在 dialog / 代码里动态生成维度控件
-//    DimensionEntryControl 是"维度控件构建器"，不是窗体控件类型
-//    方法名已实证：createControls / parmDimensionValueSetId / parmDisplayedDimensionSet
-//                  parmEditableDimensionSet / setDimensionValue / getAttributeValueSet
-//                  setDatasourceFields / run
+// 4. ③形态：DimensionEntryControlLine 是自定义控件（Custom）
+//    窗体设计器里放一个自定义控件，FormControl class 指定 DimensionEntryControl，
+//    内部的分段输入子控件由该类运行时 build（设计器里看不到段配置）
+//    方法名已实证：createControls / createMainGroupControl / createOptionsMenuControls
+//                 finderParentTabPageControl / parmControllerClassName
+//                 parmDimensionValueSetId / parmDisplayedDimensionSet / parmEditableDimensionSet
+//                 setDatasourceFields / setDimensionValue / getAttributeValueSet / run
 // ------------------------------------------------------------
-// 伪代码（参数顺序以 VS 提示为准，此处未取到调用实例）：
+// 控件属性（设计器可见）：
+//   Data Source       绑 DefaultDimension 所在数据源
+//   Controller Class  可选，维度 controller（默认 DimensionEntryController）
 //
-//   DimensionEntryControl dimControl = DimensionEntryControl::newParameters(...);
-//   dimControl.parmDimensionValueSetId(...);      // 用哪套维度组合（值集）
-//   dimControl.parmDisplayedDimensionSet(...);    // 显示哪些维度
-//   dimControl.parmEditableDimensionSet(...);     // 哪些维度可编辑
-//   dimControl.createControls(dialog);            // 在 dialog 里建出控件
-//   dimControl.setDatasourceFields(...);          // 绑到数据源字段
+// 代码里取控件：走 FormAdaptor，别硬编码控件名
+//   SalesTableFormAdaptor::DimensionEntryControlLine()
+//   PurchTableFormAdaptor / VendEditInvoiceFormAdaptor（另有 ...LinePurch）
+//   / CustFreeInvoiceFormAdaptor / SalesQuotationTableFormAdaptor
+//   / ProjAdjustmentFormAdaptor / InventTransferOrderFormAdaptor ...
+//   命名统一为 DimensionEntryControlLine()
 //
-// 取/存值：
-//   dimControl.setDimensionValue(...)             // 写入
-//   dimControl.getAttributeValueSet()             // 读出（维度值集合）
+// 取/存值（方法名已实证，参数以 VS 补全为准）：
+//   setDimensionValue(...)        写入维度组合
+//   getAttributeValueSet()        读维度值集合
+//   setDatasourceFields(...)      绑到数据源字段
+//
+// dialog 里动态建控件仍用同一个类：createControls(...)
 
 // ------------------------------------------------------------
 // 5. ①形态：参数窗体的标准初始化入口

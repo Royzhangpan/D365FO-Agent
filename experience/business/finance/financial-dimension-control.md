@@ -1,9 +1,9 @@
 # 财务业务经验
 
-## 财务维度控件（SegmentedEntry）三种形态与配套字段
+## 财务维度控件三种形态与配套字段（SegmentedEntry / DimensionEntryControl）
 
 - **场景**：窗体上要让用户选会计科目或财务维度值。
-- **前提/边界**：D365FO 里三种形态**共用同一个控件类型 `SegmentedEntry`**，差别不在控件类型，而在「绑定哪个字段（EDT）」+「指定哪个 controller」+「有没有配账户类型下拉」。AX 2012 时代的 `DimensionEntryControl` 控件类型在 D365FO 元数据里已不存在（`<Type>DimensionEntry</Type>` 全库无匹配）。
+- **前提/边界**：三种形态分属**两类控件**——①② 是框架内置的 `SegmentedEntry`（差别在绑定字段、controller、是否配 AccountType 下拉）；③ 是**自定义控件（Custom）**，`FormControl class` 绑 `DimensionEntryControl`。别在元数据里搜 `<Type>DimensionEntry</Type>` 找它（自定义控件不按该类型名存储，搜不到），也不要据此当成"已废弃的 AX2012 控件"。
 - **经验**：
 
 ### 1. 三种形态对照
@@ -12,7 +12,7 @@
 |---|---|---|---|
 | ① 参数/设置表里选**会计科目** | `SegmentedEntry` | `LedgerDimension`（Int64，EDT `LedgerDimensionAccount`） | `LedgerDimensionEntryController` |
 | ② **科目 + 其他维度**，可切账户类型 | `SegmentedEntry` + 兄弟 `ComboBox` | `LedgerDimension`（Int64） + `AccountType`（枚举 `LedgerJournalACType`） | `LedgerDimensionEntryController` + `parmAccountTypeEnumValue(...)` |
-| ③ **只有财务维度**，不含科目 | `SegmentedEntry` | `DefaultDimension`（Int64，EDT `DimensionDefault`） | `DimensionEntryController`（`newForExtendedDataTypeName('DimensionDefault')`）；dialog 里动态建用 `DimensionEntryControl::createControls(...)` |
+| ③ **只有财务维度**，不含科目 | **自定义控件（Custom）**，`FormControl class` = `DimensionEntryControl` | `DefaultDimension`（Int64，EDT `DimensionDefault`） | 控件内部用 `DimensionEntryController`（`newForExtendedDataTypeName('DimensionDefault')`）管维度集合与校验 |
 
 参考窗体（用户指定 + 环境核对）：
 
@@ -20,7 +20,7 @@
 |---|---|---|
 | ① | `HSOBONInterfaceMappingTable` 的 `HSOBONInterfaceMappingTable_LedgerDimension` | HSO 本地化模型，元数据是 stub（未展开），只能确认表字段 `LedgerDimension` 为 Int64；同形态的完整可读实例是 `CustParameters.CreditCardPosting_CreditCardPostingAccount`（`SegmentedEntry`，带 `lookup` / `checkUseCustomLookup`） |
 | ② | `LedgerJournalTransDaily` 的 `LedgerJournalTrans_AccountNum` + `LedgerJournalTrans_AccountType` | 已实证：前者 `SegmentedEntry`，后者 `ComboBox`，两者成对出现 |
-| ③ | `SalesTable` 的财务维度 Tab（`TabFinancialDimensionLine`） | 注意：`SalesTable` 窗体本体元数据里**没有**这个控件名（107 个控件全查过），XREF 里命中它的是 `SalesTableVoided` 窗体和 `SalesTableFormAdaptor` 的方法名 `TabFinancialDimensionLine`——说明该 FastTab 在**窗体扩展**里，扩展元数据未导出。表字段 `SalesTable.DefaultDimension` = Int64 已确认 |
+| ③ | `SalesTable` 的 `DimensionEntryControlLine` | XREF 实证完整路径：`Form/SalesTable/FormDesign/FormDesign/FormContainerControl/DimensionEntryControlLine/FormControlExtension/DimensionEntryControl`——控件挂在 `FormContainerControl`（TabPage）下，是自定义控件，绑定的类就是 `DimensionEntryControl`。**控件名全系统统一叫 `DimensionEntryControlLine`**：`PurchTable` / `VendEditInvoice` / `CustFreeInvoice` / `SalesQuotationTable` / `ProjAdjustment` / `InventTransferOrder` / `CPTransTR` 等数十个窗体同名复用，各窗体 FormAdaptor 也都有同名方法 `DimensionEntryControlLine()`。表字段 `SalesTable.DefaultDimension` = Int64 已确认 |
 
 ### 2. 配套表字段（**存储一律是 Int64 的维度组合 RecId，不是文本**）
 
@@ -59,13 +59,22 @@ ComboBox 的 `modified` 里切换账户类型后触发这套刷新（`LedgerJour
 | `SegmentedEntryControl` | `parmControllerClassName`、`initializeController`、`parmAccountTypeEnumValue`、`getStateOnAccountTypeChanged` | 控件运行时本体；**形态由 `parmControllerClassName` 决定** |
 | `LedgerDimensionEntryController` | `construct`、`initialize`、`mergeDefaultDimensions`、`parmCompany`、`validateValue`、`onCompanyChange` | 含科目（①②），需要公司上下文与默认维度合并 |
 | `DimensionEntryController` | `newForClassName`、`newForExtendedDataTypeName`、`parmDimensionsToAllowEdit`、`parmDimensionsToDisplay`、`parmDimensionsToNotDisplay`、`parmDataSource`、`parmValueSetReferenceFieldName` | 纯维度（③） |
-| `DimensionEntryControl` | `createControls`、`parmDimensionValueSetId`、`parmDisplayedDimensionSet`、`parmEditableDimensionSet`、`setDimensionValue`、`getAttributeValueSet`、`setDatasourceFields`、`run` | 在 dialog/代码里**动态生成**维度控件（不是窗体控件类型） |
+| `DimensionEntryControl` | `createControls`、`createMainGroupControl`、`createOptionsMenuControls`、`finderParentTabPageControl`、`parmDimensionValueSetId`、`parmDisplayedDimensionSet`、`parmEditableDimensionSet`、`setDatasourceFields`、`setDimensionValue`、`getAttributeValueSet`、`run`、`parmControllerClassName` | **自定义控件类**（窗体上 `DimensionEntryControlLine` 绑的就是它）：运行时自建内部子控件、挂维度选项菜单；内部再按 `parmControllerClassName` 取 controller |
 | `LedgerDefaultDimensionEntryController` / `BudgetDefaultDimensionEntryController` / `PurchReqDefaultDimensionEntryController` / `InventSiteLinkedDimensionEntryController` | — | 特定业务场景的纯维度控制器，优先直接用现成的 |
 
-### 6. 参数窗体（①形态）的标准初始化入口
+### 6. ③形态：自定义控件 `DimensionEntryControlLine`
+
+窗体上它就是一个**自定义控件（Custom）**，`FormControl class` 属性指定 `DimensionEntryControl`。内部的分段输入子控件由这个类在运行时 build（`createControls` / `createMainGroupControl` / `createOptionsMenuControls` / `finderParentTabPageControl`），所以设计器里看不到它内部有哪些段——这点和 ①② 的 `SegmentedEntry`（设计器里直接配段）完全不同。
+
+- **属性**：`Data Source`（绑 `DefaultDimension` 所在数据源）、`Controller Class`（可选，维度 controller，默认走 `DimensionEntryController`）；
+- **代码里取控件**：走 FormAdaptor，别硬编码控件名——`SalesTableFormAdaptor::DimensionEntryControlLine()`；`PurchTableFormAdaptor` / `VendEditInvoiceFormAdaptor`（另有 `DimensionEntryControlLinePurch`）/ `CustFreeInvoiceFormAdaptor` / `SalesQuotationTableFormAdaptor` / `ProjAdjustmentFormAdaptor` / `InventTransferOrderFormAdaptor` 等都有同名方法；
+- **取值/赋值**：`setDimensionValue(...)` / `getAttributeValueSet(...)` / `setDatasourceFields(...)`；
+- **dialog 里动态建**：用同一个类的 `createControls(...)`。
+
+### 7. 参数窗体（①形态）的标准初始化入口
 
 参数表窗体（`CustParameters` 之类）里有一个约定方法 `initSegmentedEntryControls()`（`CustParameters` 已实证存在），维度/科目控件在这里统一设定 controller 与段配置——**新增一个科目控件就加在这里**，不要在 `init` 里散着写。
 
 - **代码**：`code/financial-dimension-control.xpp`
-- **来源**：用户口述（三种形态与参考窗体）+ 环境实证（XREF / ApplicationSuite 窗体元数据 / 类方法清单），2026-12-04
-- **与规范的关系**：不冲突。注意这条经验里"③ 用 SegmentedEntry 绑定 DimensionDefault"是从 controller 类族 API 推断的，未取到窗体实例，落地时以设计器里拖字段的实际生成为准。
+- **来源**：用户口述（三种形态与参考窗体；③ 的控件名经用户更正为 `DimensionEntryControlLine`）+ 环境实证（XREF / ApplicationSuite 窗体元数据 / 类方法清单），2026-12-04
+- **与规范的关系**：不冲突。本地 AxForm XML 是**简化导出**——`SalesTable.xml` 107 个控件里查不到 `DimensionEntryControlLine`，判断控件是否存在要以 XREF 的 `Form/.../FormContainerControl/<控件名>/FormControlExtension/<控件类>` 路径为准，别拿 XML 搜索结果断定控件不存在。
