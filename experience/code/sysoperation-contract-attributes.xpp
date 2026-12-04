@@ -1,0 +1,13 @@
+// SysOperation 数据契约：基础类型成员 + Label/HelpText Attribute（替代受国家限制的 EDT）
+// 场景：标准 EDT（如 NumberOfDays，CountryRegionCodes=HU）导致对话框参数不显示时
+// 注意：标签引用直接传字符串，不要用 literalStr() 包裹
+[
+    DataContract,
+    SysOperationLabelAttribute("@HSO:DataCleanUpDays"),
+    SysOperationHelpTextAttribute("@HSO:DataCleanUpDaysHelp")
+]
+public int parmDaysOldToCleanUp(int _daysOldToCleanUp = daysOldToCleanUp)
+{
+    daysOldToCleanUp = _daysOldToCleanUp;
+    return daysOldToCleanUp;
+}

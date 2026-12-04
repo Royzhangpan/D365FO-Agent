@@ -3,6 +3,21 @@
 > **隔离声明**：本目录是个人编码经验的参考知识库，与 `skills/d365fo-dev-standards` 开发体系完全隔离。
 > 经验条目不是规范、不进标准包、不参与 Export/Init 分发。
 
+## 目录分级（两级）
+
+```
+knowledge/d365fo-coding-experience/
+├── general/            # 通用经验：跨项目适用（未指定级别时默认放这里）
+├── projects/           # 项目级经验：仅在对应项目上下文参考
+│   └── HSO/            # 按模型名建子目录
+├── code/               # 代码示例（一例一文件，两级条目共用）
+└── scripts/            # 导出/安装脚本
+```
+
+- **入级判断**：条目由用户指定级别；用户未指定时归入 `general/`。
+- **项目级判定**：依赖特定项目现状/惯例（如菜单挂接位置、项目菜单命名）或项目内验证过的做法 → `projects/<模型>/`。
+- **使用边界**：项目级条目只在当前项目代码库中参考，跨项目时视同不存在；`general/` 条目任何 D365FO 项目均可参考。
+
 ## 使用规则（Agent 必读）
 
 1. **只参考，不当规范**：编码过程中可查阅本库寻找类似场景的处理经验，但引用时只能说"经验库中有类似案例"，**不得当作规则依据或强制要求**。
@@ -10,6 +25,7 @@
 3. **不回写**：本库内容不得被复制进 skill 的任何文件（SKILL.md / references / assets）。
 4. **标注前提**：经验条目必须带适用场景与前提条件，避免过度泛化。
 5. **代码外置**：所有代码示例放 `code/` 子目录（一例一文件），条目内只留文件名指针与要点——需要写代码时才读对应文件，减少上下文 token 占用。
+6. **先看级别再用**：引用经验前先确认其所在级别；项目级经验不得用于其他项目的方案或交付说明。
 
 ## 条目格式
 
@@ -33,11 +49,20 @@
 
 ## 主题文件索引
 
+### 通用（general/）
+
 | 文件 | 主题 |
 |---|---|
-| `table-methods.md` | 常用表方法（用户口述：find / exist / 外键表名方法 / InitFrom / 标准方法职责分工） |
-| `xpp-conventions.md` | X++ 编码约定（参数下划线前缀等） |
-| `book-ax2009-tables.md` | 《AX 2009 企业开发指南》第 3 章表经验摘录（13 节：同步/属性/缓存/表变量/字段组/RecId/跨公司/索引/表方法/关联/临时表/Map/视图；AX2009 版本差异已标注） |
+| `general/table-methods.md` | 常用表方法（用户口述：find / exist / 外键表名方法 / InitFrom / 标准方法职责分工） |
+| `general/xpp-conventions.md` | X++ 编码约定（参数下划线前缀等） |
+| `general/book-ax2009-tables.md` | 《AX 2009 企业开发指南》第 3 章表经验摘录（13 节：同步/属性/缓存/表变量/字段组/RecId/跨公司/索引/表方法/关联/临时表/Map/视图；AX2009 版本差异已标注） |
+| `general/sysoperation-batch.md` | SysOperation 批处理与数据清理作业（菜单项双件套惯例 / Validatable+Initializable 接口 / 契约参数基础类型+Attribute / 清理删除策略 / 元数据检索坑点） |
+
+### 项目级（projects/，仅对应项目上下文使用）
+
+| 文件 | 主题 |
+|---|---|
+| （暂无） | |
 
 ### code/ 代码文件索引
 - `table-find.xpp` / `table-exist.xpp` / `table-fk-method.xpp` / `table-initfrom.xpp`：用户口述表方法样板
@@ -47,3 +72,4 @@
 - `xpp-book-company.xpp`：changeCompany / crossCompany
 - `xpp-book-table-methods.xpp`：覆盖系统表方法 + 书本版 find/exist
 - `xpp-book-temporary.xpp`：setTmp / doInsert / TTS / 传址
+- `sysoperation-contract-attributes.xpp`：契约成员基础类型 + Label/HelpText Attribute 样板
