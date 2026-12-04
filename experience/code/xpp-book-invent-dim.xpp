@@ -1,5 +1,6 @@
-// 库存维度扩展相关代码（AX 2009）
+// 库存维度扩展相关代码
 // 来源：《AX 2009 企业开发指南》7.8（书页 398-410）
+// 校正：第 3、4 节已按当前 D365FO 环境实证（标准窗体 InventOnhandItem + InventDim 表元数据）
 // 对应条目：business/inventory/invent-dimension.md
 // 说明：新增维度是"打穿十几个对象"的改动，本文件只给出代码侧关键点
 
@@ -86,8 +87,12 @@ public void updateDesign(InventDimFormDesignUpdate _mode)
 // ============================================================
 // 4. 改完必须清缓存（否则"代码对了、数据还是旧的"）
 // ============================================================
-static void AXD_clearDimCache()
-{
-    // InventDim 有缓存：改维度相关代码/数据后清一次
-    InventDim::clearCache();       // 名称以当前版本为准；必要时重启 AOS
-}
+// 注意：InventDim 是【表】，表方法里没有 clearCache()
+//       写 InventDim::clearCache() 编译不过。
+// 按改动性质选刷新入口（都在 ApplicationSuite，形如 <Class>::main(Args) / doFlush()）：
+//   SysFlushDictionary  —— 元数据（EDT / 字段 / 表结构 / 枚举）改完：清字典缓存
+//   SysFlushData        —— 用户设置 / SysLastValue 类缓存
+//   SysFlushAOD         —— AOD 层缓存（含 clearGlobalCaches / clearServerGlobalCaches）
+// 常规做法：开发环境重新生成后重启 IIS/AOS 服务；生产环境跑对应的"清除缓存"批处理任务。
+//
+// 参考：表中维度字段用 #InventDim 宏系列拼接，宏漏改的表现是"维度错位/丢失"，不是编译错误。

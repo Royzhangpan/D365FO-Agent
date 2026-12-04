@@ -21,7 +21,7 @@
 | `InventDim` 表 | 加字段（类型 = 新 EDT）；补索引/字段组 |
 | 库存表 | 若维度要参与库存数量切分：`InventSum`、`InventTrans`、`InventOnhand` 等需同步加字段 |
 | 宏 | `#InventDim`、`#InventDimJoin`、`#InventDimSelect`、`#InventDimGroupAll` 一类宏里加维度——AX 2009 靠宏拼维度字段清单，**漏一处就出现"查询字段不匹配"或维度丢失** |
-| 类 | `InventDim::findOrCreate`、`InventDim` 缓存清理、`InventDimCombination` 相关方法 |
+| `InventDim` 表（表方法） | `InventDim::findOrCreate`、`find`、`findOrCreateBlank` 等表静态方法（**`InventDim` 是表，不是类**；方法路径 `/Tables/InventDim/Methods/*`，无 `clearCache`） |
 | 窗体 | 用 `InventDimCtrl_Frm` 管理的维度控件组（见下节） |
 | 数据 | 存量数据升级脚本（新字段默认值）、维度组合表回填 |
 
@@ -54,7 +54,7 @@
 ## 坑（血泪清单）
 
 1. **宏漏改**：维度字段散落在多个宏里，编译能过、运行时维度错位，排查极痛苦——改前把宏里所有维度出现点列清单逐条勾。
-2. **缓存**：`InventDim` 有缓存，改完维度相关代码/数据后必须清缓存（重启 AOS 或调缓存清理方法），否则"代码是对的但数据是旧的"。
+2. **缓存**：维度配置在进程内按字典/用户设置缓存，改完"代码对、界面/数据还是旧"十有八九是缓存——但别去找 `InventDim::clearCache()`，**D365FO 没有这个方法**（`InventDim` 是表，表方法清单里只有 `find`/`findOrCreate`/`clearField` 一类），实际按改动性质选：元数据变更（EDT/字段/表结构）用 `SysFlushDictionary`（清字典缓存），用户设置类用 `SysFlushData`，AOD 级用 `SysFlushAOD`；开发环境最省事是重新生成 + 重启 IIS/AOS 服务。
 3. **报表/查询**：所有 `select` 里用宏展开维度字段的地方都要跟着改；漏掉的地方显示空维度而不是报错。
 4. **存量数据**：新维度字段对历史记录是空值，与"默认维度"是两回事，需要显式升级脚本。
 5. **维度组合的字符串键**：维度值用编码（Code）而非 `RecId` 关联，编码改名的历史数据要一并处理。
