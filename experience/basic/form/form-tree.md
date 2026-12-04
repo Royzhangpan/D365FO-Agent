@@ -40,7 +40,7 @@
 | `Collapse` | 折叠 |
 | `Expand` | 展开（首次点 "+"） |
 | `Toggle` | 展开/折叠切换（双击整行、点箭头等） |
-| `CollapseReset` | 折叠并重置状态（重建树/清空时） |
+| `CollapseReset` | **用途未确认**——环境里找不到使用场景，不要依赖它的行为 |
 
 懒加载判断**不要只写 `_action == FormTreeExpand::Expand`**——用户双击整行走 `Toggle`，会漏填充。稳妥写法是排除 `Collapse`（见 `_action != FormTreeExpand::Collapse`），再叠加"该节点是否已填充"的判断兜底。
 

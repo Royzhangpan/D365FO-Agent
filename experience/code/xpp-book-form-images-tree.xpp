@@ -166,7 +166,7 @@ public boolean expanding(int _idx, FormTreeExpand _action, anytype _data)
     // 取值：Collapse / Expand / Toggle / CollapseReset
     //   Expand   = 首次展开（点 "+"）
     //   Toggle   = 展开/折叠切换（双击整行等）
-    //   Collapse = 折叠；CollapseReset = 折叠并重置状态
+    //   Collapse = 折叠；CollapseReset = 用途未确认（未见使用场景，勿依赖）
     // 只判 Expand 会漏掉 Toggle 场景，故排除 Collapse；
     // 再用 isPopulated 兜底，避免折叠再展开时重复插节点
     if (_action != FormTreeExpand::Collapse && !treeBuilder.isPopulated(_idx))
