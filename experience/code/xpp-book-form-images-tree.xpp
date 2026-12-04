@@ -162,9 +162,14 @@ public boolean expanding(int _idx, FormTreeExpand _action, anytype _data)
 {
     boolean ret = super(_idx, _action, _data);
 
-    // 只在"正在展开"且该节点尚未填充时建子节点；否则折叠再展开会重复插节点
-    // 枚举成员名以 VS 自动补全为准（FormTreeExpand）
-    if (_action == FormTreeExpand::Expand && !treeBuilder.isPopulated(_idx))
+    // _action 是系统枚举 FormTreeExpand —— 底层枚举，只能在 AOT 查看，VS 代码补全不提示
+    // 取值：Collapse / Expand / Toggle / CollapseReset
+    //   Expand   = 首次展开（点 "+"）
+    //   Toggle   = 展开/折叠切换（双击整行等）
+    //   Collapse = 折叠；CollapseReset = 折叠并重置状态
+    // 只判 Expand 会漏掉 Toggle 场景，故排除 Collapse；
+    // 再用 isPopulated 兜底，避免折叠再展开时重复插节点
+    if (_action != FormTreeExpand::Collapse && !treeBuilder.isPopulated(_idx))
     {
         treeBuilder.populateChildren(_idx, _data);
     }

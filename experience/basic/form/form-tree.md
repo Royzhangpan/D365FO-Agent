@@ -33,6 +33,17 @@
 - 叶子节点不要传 `_children = true`，否则会显示一个永远展不开的 "+"。
 - `selectionChanged` 拿的是 `FormTreeItem` 对象，不是索引——取节点数据用 `_newItem.data()`，取索引用 `_newItem.idx()`。
 
+**`expanding` 的 `_action` 参数（易踩坑）**：类型是系统枚举 `FormTreeExpand`，属于**底层枚举，只能在 AOT 查看**（VS 代码补全不提示，别以为是写错了）。共 4 个值：
+
+| 值 | 含义 |
+|---|---|
+| `Collapse` | 折叠 |
+| `Expand` | 展开（首次点 "+"） |
+| `Toggle` | 展开/折叠切换（双击整行、点箭头等） |
+| `CollapseReset` | 折叠并重置状态（重建树/清空时） |
+
+懒加载判断**不要只写 `_action == FormTreeExpand::Expand`**——用户双击整行走 `Toggle`，会漏填充。稳妥写法是排除 `Collapse`（见 `_action != FormTreeExpand::Collapse`），再叠加"该节点是否已填充"的判断兜底。
+
 ## 封装套路（UI 与逻辑分离）
 
 树的构建代码不放窗体方法里，抽成类、把控件句柄传进去——窗体只负责"给控件"，类负责"填数据"，其他窗体可直接复用：
