@@ -1,0 +1,9 @@
+// exist 方法标准写法（配套条目：table-methods.md"exist 方法标准写法"）
+// 参数一律下划线前缀（见 xpp-conventions.md）
+static boolean exist(PurchId  _purchId)
+{
+    return (select firstonly RecId from purchTable
+                index hint PurchIdx
+                where purchTable.PurchId    == _purchId
+           ).RecId != 0;
+}

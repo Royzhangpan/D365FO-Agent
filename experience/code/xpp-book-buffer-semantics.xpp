@@ -1,0 +1,70 @@
+// 表变量是引用：t2 = t1 指向同一行（书页 51–52）
+static void AXD_TableVariable(Args _args)
+{
+    InventTable inventTable, inventTable2;
+    ;
+    select firstonly inventTable;
+    inventTable2 = inventTable;              // 同一记录
+    inventTable.ItemName = "changed new name";
+    print inventTable.ItemName;              // changed new name
+    print inventTable2.ItemName;             // 一样：changed new name
+    pause;
+}
+
+// 独立副本：data() 含系统字段；buf2buf() 只复制非系统字段（RecId 不复制）
+static void AXD_TableVariable_Copy(Args _args)
+{
+    InventTable inventTable, inventTable2;
+    ;
+    select firstonly inventTable;
+    inventTable2.data(inventTable);          // 独立记录，含 RecId/DataAreaId
+    inventTable.ItemName = "changed new name";
+    print inventTable.ItemName;              // changed new name
+    print inventTable2.ItemName;             // 原值
+    print inventTable.RecId;
+    print inventTable2.RecId;                // data()：RecId 相同
+    pause;
+}
+
+static void AXD_TableVariable_Buf2Buf(Args _args)
+{
+    InventTable inventTable, inventTable2;
+    ;
+    select firstonly inventTable;
+    buf2buf(inventTable, inventTable2);      // 不复制系统字段
+    print inventTable.RecId;
+    print inventTable2.RecId;                // 0
+    pause;
+}
+
+// 临时表共享数据区：setTmpData / 直接赋值（书页 83–84）
+static void AXD_TmpTable_setTmpData(Args _args)
+{
+    TmpCustLedger TmpCustLedger1, TmpCustLedger2;
+    ;
+    TmpCustLedger2.setTmpData(TmpCustLedger1);   // 等价于 TmpCustLedger2 = TmpCustLedger1;
+    TmpCustLedger1.AccountNum = "01";
+    TmpCustLedger1.insert();
+    TmpCustLedger2.AccountNum = "02";
+    TmpCustLedger2.insert();
+    while select TmpCustLedger1 info(TmpCustLedger1.AccountNum);
+    while select TmpCustLedger2 info(TmpCustLedger2.AccountNum);   // 同一数据区：01 和 02
+}
+
+// 复制临时表（逐行 data + insert），而非共享指针（书页 84）
+static void AXD_TmpTable_copy(Args _args)
+{
+    TmpCustLedger TmpCustLedger1, TmpCustLedger2;
+    ;
+    TmpCustLedger1.AccountNum = "01";
+    TmpCustLedger1.insert();
+    TmpCustLedger1.AccountNum = "02";
+    TmpCustLedger1.insert();
+    while select TmpCustLedger1
+    {
+        TmpCustLedger2.data(TmpCustLedger1);   // data() 只作用当前一行
+        TmpCustLedger2.insert();
+    }
+    TmpCustLedger2.AccountNum = "03";
+    TmpCustLedger2.insert();                   // 第二个变量比第一个多一行
+}

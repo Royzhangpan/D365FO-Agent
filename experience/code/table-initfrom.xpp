@@ -1,0 +1,9 @@
+// InitFrom[TableName] 方法（配套条目：table-methods.md"InitFrom[TableName] 方法"）
+// 同一来源表的所有派生字段收在一个方法里；不同来源表各写一个
+public void initFromSalesTable(SalesTable _salesTable)
+{
+    this.SalesId        = _salesTable.SalesId;
+    this.CustAccount    = _salesTable.CustAccount;
+    this.CurrencyCode   = _salesTable.CurrencyCode;
+    // ……该表所有来源于 SalesTable 的字段
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：Action 菜单项（触发处理/批处理）。
+     两种用法：
+     1) SysOperation 直调（HSO 惯例）：Object=服务类，Parameters=<ServiceClass>.<Method>；
+     2) 自定义控制器：Object=控制器类，Parameters 按需传初始参数（如 Feature/契约名）。
+     权限：操作类权限 Grant 通常 Read+Update Allow（修改型操作），纯查询型仅 Read。 -->
+<AxMenuItemAction xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V1">
+	<Name>HSO<Xxx><Action></Name>
+	<Label>@HSO:<Label></Label>
+	<Object>HSO<Xxx><ControllerOrService></Object>
+	<!-- SysOperation 直调时取消注释并填服务类.方法名：
+	<Parameters>HSO<Xxx>Service.process</Parameters>
+	-->
+	<SubscriberAccessLevel>
+		<Read xmlns="">Allow</Read>
+	</SubscriberAccessLevel>
+</AxMenuItemAction>

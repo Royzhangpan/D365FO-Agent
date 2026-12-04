@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：Output 菜单项（报表/单据输出）。Object=SSRS 报表控制器或 DataEntity 报表名。 -->
+<AxMenuItemOutput xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V1">
+	<Name>HSO<Xxx><Report></Name>
+	<Label>@HSO:<Label></Label>
+	<Object>HSO<Xxx><ReportController></Object>
+	<SubscriberAccessLevel>
+		<Read xmlns="">Allow</Read>
+	</SubscriberAccessLevel>
+</AxMenuItemOutput>

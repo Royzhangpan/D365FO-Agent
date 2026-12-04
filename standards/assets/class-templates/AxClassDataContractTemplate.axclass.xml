@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：数据契约类（集成服务 JSON 入参，参照 HSO 模型 BON 契约族）。
+     命名：HSO<Xxx>DataContract。规则：
+     - 字段类型必须用 EDT（入参 EDT 化，禁止裸 str/int）；
+     - 每个 parm 方法带 [DataMemberAttribute('<名称>')]，名称与 Staging 表字段严格同名（BON 反射映射依赖）；
+     - 集合成员必须 [AifCollectionType('<名称>', Types::Class, classStr(<元素契约>))]；
+     - Header/Data 分层：文件头契约承载 BatchId/DataType/Data 列表（参照 HSOBONFileHeaderContract）。 -->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>DataContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract describing one record of <集成说明>.
+/// </summary>
+[DataContract]
+public class HSO<Xxx>DataContract
+{
+    <Edt> <字段>;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parm<字段名></Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets <字段说明>.
+    /// </summary>
+    /// <param name = "_<字段>"><字段说明></param>
+    /// <returns><Edt></returns>
+    [DataMemberAttribute('<字段名>')]
+    public <Edt> parm<字段名>(<Edt> _<字段> = <字段>)
+    {
+        <字段> = _<字段>;
+        return <字段>;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

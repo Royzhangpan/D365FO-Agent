@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：SysOperation 双件套（Contract + Service），可按需追加 UIBuilder。
+     契约：HSO<Xxx>Contract —— 字段可序列化，全部 [DataMemberAttribute]，parm 方法规范。
+     服务：HSO<Xxx>Service extends SysOperationServiceBase —— 入口方法 [SysEntryPointAttribute(true)]，
+     业务逻辑下沉到类方法（服务方法只做装配与调度），保持可单元测试。
+     命名：HSO<Xxx>Contract / HSO<Xxx>Service。 -->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>Contract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract for <功能说明>.
+/// </summary>
+[DataContract]
+public class HSO<Xxx>Contract
+{
+    // 常量用 const，不用宏（FTECH03）。
+    const str <字段名>DataMember = '<字段名>';
+
+    <Edt> <字段>;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parm<字段名></Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets <字段说明>.
+    /// </summary>
+    /// <param name = "_<字段>"><字段说明></param>
+    /// <returns><Edt></returns>
+    [DataMemberAttribute('<字段名>')]
+    public <Edt> parm<字段名>(<Edt> _<字段> = <字段>)
+    {
+        <字段> = _<字段>;
+        return <字段>;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>
+<!-- ============ 服务类模板（第二个文件）============
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>Service</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// <功能说明>. Runs as a batch-enabled SysOperation service.
+/// </summary>
+public class HSO<Xxx>Service extends SysOperationServiceBase
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>run</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Entry point of the operation.
+    /// </summary>
+    /// <param name = "_contract">HSO<Xxx>Contract</param>
+    [SysEntryPointAttribute(true)]
+    public void run(HSO<Xxx>Contract _contract)
+    {
+        // 装配 + 调度；具体逻辑拆到可单元测试的私有/独立方法。
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>
+============ 服务类模板结束（复制上面注释外的部分为独立文件）============ -->

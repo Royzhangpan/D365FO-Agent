@@ -1,0 +1,35 @@
+// 记录缓存命中条件示例（书页 49–50）
+// 反例：where 用两个字段（ItemId + DimGroupId）不匹配唯一索引 → 不走缓存
+static noYes AXD_canFindItemAndDim(ItemId _itemId, InventDimGroupId _dimGroupId)
+{
+    InventTable m_inventTable;
+    ;
+    select m_inventTable where m_inventTable.ItemId == _itemId
+        && m_inventTable.DimGroupId == _dimGroupId;
+    if (m_inventTable) return noYes::Yes; else return noYes::No;
+}
+
+// 改良：where 只用主索引 ItemIdx 的字段 → 命中缓存
+static noYes AXD_canFindItem(ItemId _itemId)
+{
+    InventTable m_inventTable;
+    ;
+    select m_inventTable index hint ItemIdx
+        where m_inventTable.ItemId == _itemId;
+    if (m_inventTable) return noYes::Yes; else return noYes::No;
+}
+
+// forupdate 强制查库并刷新缓存（书页 50）
+static void AXD_RecordCacheWithForupdate(Args _args)
+{
+    InventTable m_inventTable;
+    ;
+    ttsBegin;
+    select m_inventTable where m_inventTable.itemid == '1000';
+    select forupdate m_inventTable where m_inventTable.itemid == '1000';
+    select m_inventTable where m_inventTable.itemid == '1000';   // 命中上一步缓存
+    select forupdate m_inventTable where m_inventTable.itemid == '1000';
+    m_inventTable.itemname = "TEST item";
+    m_inventTable.update();
+    ttsCommit;
+}

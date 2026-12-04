@@ -1,0 +1,11 @@
+// 外键字段 → 表名方法（配套条目：table-methods.md"外键字段 → 表名方法"）
+// 签名示意（按 find 惯例推导；团队如有固定写法以此为准）
+public InventTable inventTable(boolean _update = false)
+{
+    return InventTable::find(this.ItemId, _update);
+}
+
+public SalesTable salesTable(boolean _update = false)
+{
+    return SalesTable::find(this.SalesId, _update);
+}

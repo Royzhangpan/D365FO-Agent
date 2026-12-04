@@ -1,0 +1,38 @@
+// changeCompany：切换公司后必须清空表变量缓存（书页 63–64）
+static void AXD_ChangeCompanyTest(Args _args)
+{
+    InventTable m_inventTable;
+    ;
+    select firstonly m_inventTable;
+    info(m_inventTable.ItemId + ", DataAreaID:" + m_inventTable.dataAreaId);
+
+    changeCompany("CEE")
+    {
+        m_inventTable = null;                 // 关键：清空缓存，否则读旧公司数据
+        select firstonly m_inventTable;
+        info(m_inventTable.ItemId + ", DataAreaID:" + m_inventTable.dataAreaId);
+    }
+
+    m_inventTable = null;                     // 切回当前公司同样要清空
+    select firstonly m_inventTable;
+    info(m_inventTable.ItemId + ", DataAreaID:" + m_inventTable.dataAreaId);
+}
+
+// crossCompany：查所有公司（书页 64）
+static void AXD_CrossCompany_ALL(Args _args)
+{
+    InventTable m_inventTable;
+    ;
+    while select crosscompany m_inventTable
+        info(m_inventTable.ItemId + ", DataAreaId:" + m_inventTable.dataAreaId);
+}
+
+// crossCompany + 容器：查指定公司列表（书页 65）
+static void AXD_CrossCompany_Specified(Args _args)
+{
+    InventTable m_inventTable;
+    container c = ['CEE', 'CEU'];
+    ;
+    while select crosscompany:c m_inventTable
+        info(m_inventTable.ItemId + ", DataAreaId:" + m_inventTable.dataAreaId);
+}

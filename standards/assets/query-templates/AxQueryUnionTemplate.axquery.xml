@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：Union 查询（多张同构表联合）。标本：HSOBONIntegrationStagingQuery（HSO，5 张 Staging 表）。
+     红线：
+     - QueryType=Union；每个 RootDS 显式字段列表，数量与顺序必须完全一致；
+     - 新表加入时把字段插到同一位置（HSO Staging 联合字段顺序：
+       BatchId/CreatedDateTime/DataType/Infolog/IntegrationType/RecId/RecordId/Status/LogId）；
+     - 通常配合 SysOperation 服务遍历（记录类型用枚举/DataType 区分）。 -->
+<AxQuery xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns=""
+	i:type="AxQuerySimple">
+	<Name>HSO<Xxx>UnionQuery</Name>
+	<SourceCode>
+		<Methods>
+			<Method>
+				<Name>classDeclaration</Name>
+				<Source><![CDATA[
+[Query]
+public class HSO<Xxx>UnionQuery extends QueryRun
+{
+}
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+	<QueryType>Union</QueryType>
+	<DataSources>
+		<!-- 每个 RootDS 按此结构复制，字段列表逐一对齐。以下以两张表示意： -->
+		<AxQuerySimpleRootDataSource>
+			<Name>HSO<Aaa>Staging</Name>
+			<Table>HSO<Aaa>Staging</Table>
+			<DataSources />
+			<DerivedDataSources />
+			<Fields>
+				<AxQuerySimpleDataSourceField>
+					<Name>BatchId</Name>
+					<Field>BatchId</Field>
+				</AxQuerySimpleDataSourceField>
+				<AxQuerySimpleDataSourceField>
+					<Name>RecordId</Name>
+					<Field>RecordId</Field>
+				</AxQuerySimpleDataSourceField>
+				<AxQuerySimpleDataSourceField>
+					<Name>Status</Name>
+					<Field>Status</Field>
+				</AxQuerySimpleDataSourceField>
+			</Fields>
+			<Ranges />
+			<GroupBy />
+			<Having />
+			<OrderBy />
+		</AxQuerySimpleRootDataSource>
+		<AxQuerySimpleRootDataSource>
+			<Name>HSO<Bbb>Staging</Name>
+			<Table>HSO<Bbb>Staging</Table>
+			<DataSources />
+			<DerivedDataSources />
+			<Fields>
+				<!-- 与上方 RootDS 字段数量、顺序完全一致 -->
+				<AxQuerySimpleDataSourceField>
+					<Name>BatchId</Name>
+					<Field>BatchId</Field>
+				</AxQuerySimpleDataSourceField>
+				<AxQuerySimpleDataSourceField>
+					<Name>RecordId</Name>
+					<Field>RecordId</Field>
+				</AxQuerySimpleDataSourceField>
+				<AxQuerySimpleDataSourceField>
+					<Name>Status</Name>
+					<Field>Status</Field>
+				</AxQuerySimpleDataSourceField>
+			</Fields>
+			<Ranges />
+			<GroupBy />
+			<Having />
+			<OrderBy />
+		</AxQuerySimpleRootDataSource>
+	</DataSources>
+</AxQuery>

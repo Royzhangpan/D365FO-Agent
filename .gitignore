@@ -1,0 +1,4 @@
+# 导出产物与测试备份不入库
+*.zip
+manifest.json
+*.backup_*/

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：单据头表（参考 InventJournalTable）。TableGroup=WorksheetHeader, CacheLookup=Found。
+     与行表配对使用：头表对行表建立关联（行表 OnDelete Cascade 侧），编号 EDT 唯一键。 -->
+<AxTable xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<XxxJournalTable></Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+public class HSO<XxxJournalTable> extends common
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>shouldThrowExceptionOnZeroDelete</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Determines if concurrent deletes should throw exception.
+    /// </summary>
+    /// <returns>true, if exception should be thrown; otherwise, false.</returns>
+    public boolean shouldThrowExceptionOnZeroDelete()
+    {
+        return true;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>find</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Finds the header record by its document number.
+    /// </summary>
+    /// <param name="_documentId">Document number of the header.</param>
+    /// <param name="_forUpdate">True if the record should be selected for update.</param>
+    /// <returns>The header record; an empty buffer if not found.</returns>
+    public static HSO<XxxJournalTable> find(DocumentId _documentId, boolean _forUpdate = false)
+    {
+        HSO<XxxJournalTable> journalTable;
+
+        if (_documentId)
+        {
+            journalTable.selectForUpdate(_forUpdate);
+
+            select firstonly journalTable
+                where journalTable.DocumentId == _documentId;
+        }
+
+        return journalTable;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>exist</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Determines whether a header record with the given document number exists.
+    /// </summary>
+    /// <param name="_documentId">Document number of the header.</param>
+    /// <returns>true if the record exists; otherwise, false.</returns>
+    public static boolean exist(DocumentId _documentId)
+    {
+        return _documentId && (this.find(_documentId).DocumentId == _documentId);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validateWrite</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Validates the record before it is written to the database.
+    /// </summary>
+    /// <returns>true if validation succeeded; otherwise, false.</returns>
+    public boolean validateWrite()
+    {
+        boolean ret = super();
+
+        // Add field validations here; pair insert/update/delete overrides with them.
+
+        return ret;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+	<SubscriberAccessLevel>
+		<Read>Allow</Read>
+	</SubscriberAccessLevel>
+	<CacheLookup>Found</CacheLookup>
+	<ClusteredIndex>RecId</ClusteredIndex>
+	<CreateRecIdIndex>Yes</CreateRecIdIndex>
+	<CreatedBy>Yes</CreatedBy>
+	<CreatedDateTime>Yes</CreatedDateTime>
+	<DeveloperDocumentation>&lt;<XxxHelp>&gt;</DeveloperDocumentation>
+	<ModifiedBy>Yes</ModifiedBy>
+	<ModifiedDateTime>Yes</ModifiedDateTime>
+	<PrimaryIndex>DocumentIdx</PrimaryIndex>
+	<SaveDataPerCompany>Yes</SaveDataPerCompany>
+	<TableGroup>WorksheetHeader</TableGroup>
+	<TitleField1>DocumentId</TitleField1>
+	<DeleteActions />
+	<FieldGroups>
+		<AxTableFieldGroup>
+			<Name>AutoReport</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoLookup</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoIdentification</Name>
+			<AutoPopulate>Yes</AutoPopulate>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoSummary</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoBrowse</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>Overview</Name>
+			<Label>@HSO:Overview</Label>
+			<Fields />
+		</AxTableFieldGroup>
+	</FieldGroups>
+	<Fields>
+		<!-- 单据号：唯一自然键。EDT 自建（如 HSO<XxxDocumentId>，References 指向本表）。 -->
+	</Fields>
+	<FullTextIndexes />
+	<Indexes>
+		<!-- 单据号唯一索引：命名 <表名>Idx，AllowDuplicates 默认 No。 -->
+		<AxTableIndex>
+			<Name>DocumentIdx</Name>
+			<Fields>
+				<AxTableIndexField>
+					<DataField>DocumentId</DataField>
+				</AxTableIndexField>
+			</Fields>
+		</AxTableIndex>
+	</Indexes>
+	<Mappings />
+	<Relations />
+	<StateMachines />
+</AxTable>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：枚举扩展。仅用于向 IsExtensible=true 的枚举追加新值。
+     文件名：原枚举名.<ModelName>.xml（如 HSOBONIntegrationType.HSO.xml）。
+     新值不写 Value（同步时自动生成）；X++ 逻辑禁止依赖新值的整型（不可比较大小/区间判断）。 -->
+<AxEnumExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name><OriginalEnumName>.<ModelName></Name>
+	<EnumValues>
+		<AxEnumValue>
+			<Name><NewValueName></Name>
+			<Label>@HSO:<NewValueLabel></Label>
+		</AxEnumValue>
+	</EnumValues>
+	<Enum>
+		<Name><OriginalEnumName></Name>
+	</Enum>
+</AxEnumExtension>

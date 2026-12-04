@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：新建枚举。决策要点：
+     1) 该枚举未来是否需要被其他模型/项目扩展？
+        - 需要 → IsExtensible=true（新扩展值无固定整型，逻辑禁止依赖其数值）
+        - 不需要 → IsExtensible=false（FTECH03 默认要求）
+     2) 若枚举属"固定值走逻辑 + 未来追加类型"模式（参考 HSOBONIntegrationType）：
+        固定值显式编号，追加值走枚举扩展。
+     3) 枚举级 Label 与每个值的 Label 必须不同且非空。 -->
+<AxEnum xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<XxxEnum></Name>
+	<Label>@HSO:<XxxEnum>Label</Label>
+	<UseEnumValue>No</UseEnumValue>
+	<EnumValues>
+		<!-- 第一个值默认 Value=0，可不写；其余显式递增编号（HSO 惯例）。 -->
+		<AxEnumValue>
+			<Name><FirstValueName></Name>
+			<Label>@HSO:<FirstValueLabel></Label>
+		</AxEnumValue>
+		<AxEnumValue>
+			<Name><SecondValueName></Name>
+			<Label>@HSO:<SecondValueLabel></Label>
+			<Value>1</Value>
+		</AxEnumValue>
+		<AxEnumValue>
+			<Name><ThirdValueName></Name>
+			<Label>@HSO:<ThirdValueLabel></Label>
+			<Value>2</Value>
+		</AxEnumValue>
+	</EnumValues>
+	<IsExtensible>false</IsExtensible>
+</AxEnum>

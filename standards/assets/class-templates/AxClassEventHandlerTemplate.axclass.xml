@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：事件处理器类。命名：HSO<原对象><Type>_EH；必须独立成类，不与扩展类混放。
+     前提：CoC 不可行（响应标准委托或元数据事件）时才使用；PreHandlerFor/PostHandlerFor 禁止。
+     两种接线方式：
+     1) 标准委托：方法上加 [SubscribesTo(classStr(<类>), staticMethodStr(<类>, <委托方法>))]
+     2) 元数据事件（表 OnInserting/onInserted、窗体数据源 onActivated 等）：
+        处理器方法不加特性，事件订阅由 AxEventSubscription 元数据声明
+        （VS 中右键事件 → Copy event handler method 自动生成）。
+     方法为静态；委托事件处理器参数由委托签名决定；元数据事件处理器参数为对应 buffer 等。 -->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<XxxTarget><Table>Table_EH</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Handles <事件说明> for <原对象>.
+/// </summary>
+internal final class HSO<XxxTarget><Table>Table_EH
+{
+}
+]]></Declaration>
+		<Methods>
+			<!-- 方式 1：标准委托订阅（示例）。按实际委托改特性与签名。 -->
+			<Method>
+				<Name>on<事件></Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Handles the <委托名> delegate of <类>.
+    /// </summary>
+    /// <param name = "_args"><参数说明></param>
+    [SubscribesTo(classStr(<TargetClass>), staticMethodStr(<TargetClass>, <委托名>))]
+    public static void on<事件>(<参数列表>)
+    {
+        // 处理逻辑（保持最小化；复杂逻辑调用业务类）。
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

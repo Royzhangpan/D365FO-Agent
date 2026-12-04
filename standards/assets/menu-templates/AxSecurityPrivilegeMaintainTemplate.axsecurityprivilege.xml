@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：Maintain 权限（成对权限之一）。参考标本：THK_BudgetAccountGroupTableMaintain（THK_BBG）。
+     规则：
+     - 命名 <对象>Maintain；与 <对象>View 成对；
+     - Grant 全 Allow（含 Correct）；每个菜单项一个 EntryPoint 引用；
+     - Forms 节列出入口窗体（控件/DS 级细粒度控制留空，按需追加）；
+     - 挂接到角色的操作在 VS 权限编辑器/Role 中完成（用户侧）。 -->
+<AxSecurityPrivilege xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>Maintain</Name>
+	<Label>@HSO:<Label></Label>
+	<DataEntityPermissions />
+	<DirectAccessPermissions />
+	<EntryPoints>
+		<AxSecurityEntryPointReference>
+			<Name>HSO<Xxx></Name>
+			<Grant>
+				<Correct>Allow</Correct>
+				<Create>Allow</Create>
+				<Delete>Allow</Delete>
+				<Read>Allow</Read>
+				<Update>Allow</Update>
+			</Grant>
+			<ObjectName>HSO<Xxx></ObjectName>
+			<ObjectType>MenuItemDisplay</ObjectType>
+			<Forms>
+				<AxSecurityEntryPointReferenceForm>
+					<Name>HSO<Xxx></Name>
+					<Controls />
+					<DataSources />
+				</AxSecurityEntryPointReferenceForm>
+			</Forms>
+		</AxSecurityEntryPointReference>
+		<!-- Action 菜单项（操作类）按需追加：Grant 用 Read+Update Allow，ObjectType=MenuItemAction，无 Forms 节。
+		<AxSecurityEntryPointReference>
+			<Name>HSO<Xxx><Action></Name>
+			<Grant>
+				<Read>Allow</Read>
+				<Update>Allow</Update>
+			</Grant>
+			<ObjectName>HSO<Xxx><Action></ObjectName>
+			<ObjectType>MenuItemAction</ObjectType>
+			<Forms />
+		</AxSecurityEntryPointReference>
+		-->
+	</EntryPoints>
+	<FormControlOverrides />
+</AxSecurityPrivilege>

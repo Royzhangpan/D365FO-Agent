@@ -1,0 +1,17 @@
+// find 方法标准写法（配套条目：table-methods.md"find 方法标准写法"）
+public static InventTable find(
+    ItemId      _itemId,
+    boolean     _update = false)
+{
+    InventTable  inventTable;
+
+    inventTable.selectForUpdate(_update);
+
+    if (_itemId)
+    {
+        select firstonly inventTable
+            where inventTable.ItemId == _itemId;
+    }
+
+    return inventTable;
+}

@@ -1,0 +1,90 @@
+// 覆盖系统表方法的标准形态（书页 69–75）
+// 关键：每个覆盖方法先 super()；参数 _xxx（现行团队约定）
+
+public boolean validateWrite()
+{
+    boolean ret;
+    ;
+    ret = super();
+    if (ret)
+    {
+        // 跨字段一致性校验放这里（示例：发票账户币种 == 本表币种）
+        if (CustTable::find(this.CustInvoiceAccount).Currency != this.CurrencyCode)
+            ret = checkFailed("币种必须和发票账户的币种相同。");
+    }
+    return ret;
+}
+
+public boolean validateField(fieldId _fieldIdToCheck)
+{
+    boolean ret;
+    ;
+    ret = super(_fieldIdToCheck);            // 外键/必填合法性由父类校验
+    if (ret)
+    {
+        if (_fieldIdToCheck == fieldNum(AXD_PackageTable, PackageID))
+        {
+            if (strLen(this.PackageID) != 8)
+                ret = checkFailed("包装编号的长度必须是 8。");
+        }
+    }
+    return ret;
+}
+
+// validateField 返回 true 才会触发 modifiedField（书页 72）
+public void modifiedField(fieldId _fieldId)
+{
+    super(_fieldId);
+    if (_fieldId == fieldNum(AXD_PackageTable, CustAccount))
+        this.CustInvoiceAccount = this.CustAccount;   // 联动赋值
+    // orig() 取最后一次提交 DB 的值，可对比修改前后
+    if (_fieldId == fieldNum(AXD_PackageTable, CustInvoiceAccount))
+        info(strFmt("CustInvoiceAccount 字段的值从 %1 改为了 %2",
+                    this.orig().CustInvoiceAccount, this.CustInvoiceAccount));
+}
+
+// initValue：窗体新建行自动调用；纯代码新建记录必须显式调用（书页 71–72）
+public void initValue()
+{
+    super();
+    this.CustAccount = '1101';
+    this.SalesType   = SalesType::Sales;      // 也用于初始化流水号/单据编号
+}
+
+public boolean validateDelete()
+{
+    boolean ret;
+    ;
+    ret = super();
+    if (ret)
+    {
+        if (this.CustAccount == '1203')
+            ret = checkFailed("不能删除 1203 客户的记录。");
+    }
+    return ret;
+}
+
+// 书的 find/exist 版本（书页 70）：都带 index hint；与用户口述样板一致
+static InventTable find(ItemId _itemId, boolean _update = false)
+{
+    InventTable inventTable;
+    ;
+    inventTable.selectForUpdate(_update);
+    if (_itemId)
+    {
+        select firstonly inventTable
+            index hint ItemIdx
+            where inventTable.ItemId == _itemId;
+    }
+    return inventTable;
+}
+
+static boolean exist(ItemId _itemId)
+{
+    return _itemId && (select RecId from inventTable
+            index hint ItemIdx
+            where inventTable.ItemId == _itemId
+           ).RecId != 0;
+}
+
+// 注意：write() 系统永不自动触发，不要用；校验/同步放 validateWrite / insert / update

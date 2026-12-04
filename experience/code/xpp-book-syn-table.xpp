@@ -1,0 +1,18 @@
+// 逐表同步并打印失败表名（书页 44–45，AX2009 示例）
+// 注意：现行团队约定参数带下划线；此处保留原书形态供识别
+static void AXD_SynTable(Args _args)
+{
+    #define.unknown("UNKNOWN")
+    #define.tableIdMax(65536)
+    int i = 1;
+    ;
+    while (i < #tableIdMax)
+    {
+        if (tableId2Name(i) != #unknown)
+        {
+            if (!appl.dbSynchronize(i, false, true))
+                error(strFmt("同步失败: %1", tableId2Name(i)));
+        }
+        i++;
+    }
+}

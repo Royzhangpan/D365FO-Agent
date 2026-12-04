@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：COC 扩展类。命名：HSO<被扩展对象>Table/Class/Form_Extension（窗体嵌套见 README）。
+     规则：internal final 强制；包装方法签名与原方法完全一致（默认值不写进签名）；
+     next 前可写前置逻辑、next 后写后置逻辑；需要旧值时在 next 之前先存快照。
+     目标切换（改特性行 + 类名）：
+       表：   [ExtensionOf(tableStr(<TargetTable>))]
+       类：   [ExtensionOf(classStr(<TargetClass>))]
+       窗体： [ExtensionOf(formStr(<TargetForm>))]                     （仅根级方法可包装）
+       窗体数据源：[ExtensionOf(formdatasourcestr(<TargetForm>, <DS>))]
+       窗体数据字段：[ExtensionOf(formdatafieldstr(<TargetForm>, <DS>, <Field>))]
+       窗体控件：  [ExtensionOf(formControlStr(<TargetForm>, <Control>))]
+     窗体扩展类内访问窗体成员用 element.<成员>；访问当前记录用 <DS> 或 this。 -->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<XxxTarget><Table>Table_Extension</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Extends <目标对象说明> with <功能简述>.
+/// </summary>
+[ExtensionOf(tableStr(<TargetTable>))]
+internal final class HSO<XxxTarget><Table>Table_Extension
+{
+}
+]]></Declaration>
+		<Methods>
+			<!-- 示例：包装一个带参数的方法。删除本示例方法后按实际需要添加。 -->
+			<Method>
+				<Name>update</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Wraps <TargetTable>.update() to <功能说明>.
+    /// </summary>
+    /// <param name = "_<参数>"><参数说明></param>
+    void update(boolean _<参数>)
+    {
+        // 前置逻辑（如需旧值比较，先取快照）：
+        // <TargetTable> orig = this.orig();
+
+        next update(_<参数>);
+
+        // 后置逻辑：
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

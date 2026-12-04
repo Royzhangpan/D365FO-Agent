@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：多记录设置/分组表（参考 SalesPool）。TableGroup=Group, CacheLookup=Found。
+     对主数据进行分类/分组的配置数据，记录数较少但可增删，键查找缓存。 -->
+<AxTable xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<XxxType></Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+public class HSO<XxxType> extends common
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>shouldThrowExceptionOnZeroDelete</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Determines if concurrent deletes should throw exception.
+    /// </summary>
+    /// <returns>true, if exception should be thrown; otherwise, false.</returns>
+    public boolean shouldThrowExceptionOnZeroDelete()
+    {
+        return true;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>find</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Finds the group record by its identifier.
+    /// </summary>
+    /// <param name="_typeId">Identifier of the group.</param>
+    /// <param name="_forUpdate">True if the record should be selected for update.</param>
+    /// <returns>The group record; an empty buffer if not found.</returns>
+    public static HSO<XxxType> find(<XxxTypeId> _typeId, boolean _forUpdate = false)
+    {
+        HSO<XxxType> record;
+
+        if (_typeId)
+        {
+            record.selectForUpdate(_forUpdate);
+
+            select firstonly record
+                where record.<XxxTypeId> == _typeId;
+        }
+
+        return record;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>exist</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Determines whether a group record with the given identifier exists.
+    /// </summary>
+    /// <param name="_typeId">Identifier of the group.</param>
+    /// <returns>true if the record exists; otherwise, false.</returns>
+    public static boolean exist(<XxxTypeId> _typeId)
+    {
+        return _typeId && (this.find(_typeId).<XxxTypeId> == _typeId);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validateDelete</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Validates the record before it is deleted; blocks deletion when the group is still in use.
+    /// </summary>
+    /// <returns>true if validation succeeded; otherwise, false.</returns>
+    public boolean validateDelete()
+    {
+        boolean ret = super();
+
+        // Block deletion when referenced by main/transaction data.
+
+        return ret;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>validateWrite</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Validates the record before it is written to the database.
+    /// </summary>
+    /// <returns>true if validation succeeded; otherwise, false.</returns>
+    public boolean validateWrite()
+    {
+        boolean ret = super();
+
+        // Add field validations here; pair insert/update/delete overrides with them.
+
+        return ret;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+	<SubscriberAccessLevel>
+		<Read>Allow</Read>
+	</SubscriberAccessLevel>
+	<CacheLookup>Found</CacheLookup>
+	<ClusteredIndex>RecId</ClusteredIndex>
+	<CreateRecIdIndex>Yes</CreateRecIdIndex>
+	<CreatedBy>Yes</CreatedBy>
+	<CreatedDateTime>Yes</CreatedDateTime>
+	<DeveloperDocumentation>&lt;<XxxHelp>&gt;</DeveloperDocumentation>
+	<ModifiedBy>Yes</ModifiedBy>
+	<ModifiedDateTime>Yes</ModifiedDateTime>
+	<PrimaryIndex>TypeIdIdx</PrimaryIndex>
+	<SaveDataPerCompany>Yes</SaveDataPerCompany>
+	<TableGroup>Group</TableGroup>
+	<TitleField1><XxxTypeId></TitleField1>
+	<TitleField2>Name</TitleField2>
+	<DeleteActions />
+	<FieldGroups>
+		<AxTableFieldGroup>
+			<Name>AutoReport</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoLookup</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoIdentification</Name>
+			<AutoPopulate>Yes</AutoPopulate>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoSummary</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoBrowse</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>Overview</Name>
+			<Label>@HSO:Overview</Label>
+			<Fields />
+		</AxTableFieldGroup>
+	</FieldGroups>
+	<Fields>
+		<!-- 组标识字段：EDT References 指向本表；名称字段用 Name EDT。 -->
+	</Fields>
+	<FullTextIndexes />
+	<Indexes>
+		<!-- 组标识唯一索引：命名 <表名>Idx。 -->
+		<AxTableIndex>
+			<Name>TypeIdIdx</Name>
+			<Fields>
+				<AxTableIndexField>
+					<DataField><XxxTypeId></DataField>
+				</AxTableIndexField>
+			</Fields>
+		</AxTableIndex>
+	</Indexes>
+	<Mappings />
+	<Relations />
+	<StateMachines />
+</AxTable>

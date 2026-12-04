@@ -1,0 +1,68 @@
+// 运行时临时表：setTmp() + doInsert()（书页 81–82）
+// 警告：把真实表当临时表易误解，尽量用结构相同的专门临时表
+static void AXD_runTimeTmpTesting(Args _args)
+{
+    InventTable m_inventTable, m_inventTableTmp;
+    int i = 1;
+    ;
+    m_inventTableTmp.setTmp();               // 仅对该表变量有效，不影响系统表
+    while select m_inventTable
+    {
+        i++;
+        m_inventTableTmp.data(m_inventTable);
+        m_inventTableTmp.doInsert();         // 避免触发 Insert() 方法逻辑
+        if (i > 87) break;                  // 约 128KB 后写磁盘，性能骤降
+    }
+    pause;
+}
+
+// isTmp() 判断（书页 82）
+static void AXD_TmpTable_isTmp(Args _args)
+{
+    InventTable m_tmpInventTable, m_InventTable;
+    TmpCustLedger TmpCustLedger;
+    ;
+    m_tmpInventTable.setTmp();
+    info(m_InventTable.isTmp()     ? "Yes" : "No");   // No
+    info(m_tmpInventTable.isTmp()  ? "Yes" : "No");   // Yes
+    info(TmpCustLedger.isTmp()     ? "Yes" : "No");   // Yes
+}
+
+// TTS 对临时表无效；要用表变量自身的事务命令（书页 86–87）
+static void AXD_TmpTable_Trans(Args _args)
+{
+    TmpCustLedger TmpCustLedger1;
+    ;
+    ttsBegin;
+    TmpCustLedger1.AccountNum = "01";
+    TmpCustLedger1.insert();
+    ttsAbort;
+    while select TmpCustLedger1 info(TmpCustLedger1.AccountNum);   // 仍输出 01：TTS 无效
+}
+
+static void AXD_TmpTable_SpecTrans(Args _args)
+{
+    TmpCustLedger TmpCustLedger1;
+    ;
+    TmpCustLedger1.ttsbegin();
+    TmpCustLedger1.AccountNum = "01";
+    TmpCustLedger1.insert();
+    TmpCustLedger1.ttsabort();               // 表变量级回滚才生效
+    while select TmpCustLedger1 info(TmpCustLedger1.AccountNum);   // 无输出
+}
+
+// 临时表传参是传址（书页 85–86）
+static void AXD_TmpTable_par(Args _args)
+{
+    TmpCustLedger g_TmpCustLedger;
+    void insertOne(TmpCustLedger _TmpCustLedger, str _s)
+    {
+        _TmpCustLedger.AccountNum = _s;
+        _TmpCustLedger.insert();
+    }
+    ;
+    g_TmpCustLedger.AccountNum = "001";
+    g_TmpCustLedger.insert();
+    insertOne(g_TmpCustLedger, "003");       // 两个变量指向同一数据区
+    while select g_TmpCustLedger info(g_TmpCustLedger.AccountNum);  // 001 和 003
+}

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：文件上传 Contract（承载上传结果容器 + 绑定 UIBuilder）。
+     规则：
+     - [DataContractAttribute] + SysOperationContractProcessingAttribute 指向 UIBuilder；
+     - 文件上传结果用 container 成员存 FileUploadTemporaryStorageResult.pack()；
+     - 如有其他用户参数（如是否覆盖），按 AxClassSysOperationTemplate 的 parm 三件套添加；
+     - 标签用 @HSO:（先建标签）。 -->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>UploadContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract for the file upload of <功能说明>.
+/// </summary>
+[DataContractAttribute,
+    SysOperationContractProcessingAttribute(classStr(HSO<Xxx>UploadUIBuilder))]
+public class HSO<Xxx>UploadContract
+{
+    container fileUploadResult;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmFileUploadResult</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the packed FileUploadTemporaryStorageResult container.
+    /// </summary>
+    /// <param name = "_fileUploadResult">The packed upload result.</param>
+    /// <returns>The packed upload result.</returns>
+    [DataMemberAttribute('FileUploadResult')]
+    public container parmFileUploadResult(container _fileUploadResult = fileUploadResult)
+    {
+        fileUploadResult = _fileUploadResult;
+        return fileUploadResult;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：单据（头+行）窗体（参考 InventJournalCount 的头行结构）。
+     Pattern=Details Master：ActionPane + 头部组 + FastTab 行页签（行网格 + 标准行工具栏）。
+     结构要点：
+     - 头 DS（主表）+ 行 DS（行表，JoinSource=头 DS、LinkType=Passive→Active 由框架按关系生成 Join）；
+     - 行网格配套标准按钮组（Add line / Remove / Edit in grid 等）；
+     - 头删除动作由表级 OnDelete Cascade 保证（表模板已含），窗体不写删除代码；
+     - TitleDataSource 指向头 DS。 -->
+<AxForm xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V6">
+	<Name>HSO<Xxx>Journal</Name>
+	<SourceCode>
+		<Methods xmlns="">
+			<Method>
+				<Name>classDeclaration</Name>
+				<Source><![CDATA[
+/// <summary>
+/// Journal (header + lines) form for <单据说明>.
+/// </summary>
+[Form]
+public class HSO<Xxx>Journal extends FormRun
+{
+}
+]]></Source>
+			</Method>
+		</Methods>
+		<DataSources xmlns="" />
+		<DataControls xmlns="" />
+		<Members xmlns="" />
+	</SourceCode>
+	<DataSources>
+		<AxFormDataSource xmlns="">
+			<Name>HSO<Xxx>JournalTable</Name>
+			<Table>HSO<Xxx>JournalTable</Table>
+			<Fields>
+				<!-- 头表字段。 -->
+				<AxFormDataSourceField>
+					<DataField>RecId</DataField>
+				</AxFormDataSourceField>
+			</Fields>
+			<ReferencedDataSources />
+			<DataSourceLinks />
+			<DerivedDataSources />
+			<InsertAtBottom>Yes</InsertAtBottom>
+		</AxFormDataSource>
+		<AxFormDataSource xmlns="">
+			<Name>HSO<Xxx>JournalTrans</Name>
+			<Table>HSO<Xxx>JournalTrans</Table>
+			<Fields>
+				<!-- 行表字段。 -->
+				<AxFormDataSourceField>
+					<DataField>RecId</DataField>
+				</AxFormDataSourceField>
+			</Fields>
+			<ReferencedDataSources />
+			<DataSourceLinks />
+			<DerivedDataSources>
+				<!-- 行 DS 联接头 DS（JoinSource + LinkType），元数据按表关系自动联动。 -->
+			</DerivedDataSources>
+			<JoinSource>HSO<Xxx>JournalTable</JoinSource>
+			<LinkType>InnerJoin</LinkType>
+			<InsertAtBottom>Yes</InsertAtBottom>
+		</AxFormDataSource>
+	</DataSources>
+	<Design>
+		<Caption xmlns="">@HSO:<Caption></Caption>
+		<Pattern xmlns="">DetailsMaster</Pattern>
+		<PatternVersion xmlns="">1.4</PatternVersion>
+		<Style xmlns="">DetailsMaster</Style>
+		<DataSource xmlns="">HSO<Xxx>JournalTable</DataSource>
+		<TitleDataSource xmlns="">HSO<Xxx>JournalTable</TitleDataSource>
+		<Controls xmlns="">
+			<AxFormControl xmlns=""
+				i:type="AxFormActionPaneControl">
+				<Name>FormActionPaneControl1</Name>
+				<Type>ActionPane</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<Controls>
+					<!-- 头级操作按钮组（如 过账/导出），Display 菜单项绑定 -->
+				</Controls>
+			</AxFormControl>
+			<AxFormControl xmlns=""
+				i:type="AxFormGroupControl">
+				<Name>HeaderGroup</Name>
+				<Type>Group</Type>
+				<WidthMode>SizeToAvailable</WidthMode>
+				<FormControlExtension
+					i:nil="true" />
+				<Controls>
+					<!-- 头部键字段：<Name>HeaderDS_Field</Name><DataField>..</DataField><DataSource>头DS</DataSource> -->
+				</Controls>
+				<ColumnsMode>Fill</ColumnsMode>
+				<DataSource>HSO<Xxx>JournalTable</DataSource>
+			</AxFormControl>
+			<AxFormControl xmlns=""
+				i:type="AxFormTabControl">
+				<Name>DetailsTab</Name>
+				<Type>Tab</Type>
+				<HeightMode>SizeToAvailable</HeightMode>
+				<FormControlExtension
+					i:nil="true" />
+				<Controls>
+					<AxFormControl xmlns=""
+						i:type="AxFormTabPageControl">
+						<Name>LinesTab</Name>
+						<Caption>@SYS4066</Caption>
+						<Type>TabPage</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<Controls>
+							<AxFormControl xmlns=""
+								i:type="AxFormGroupControl">
+								<Name>LinesToolbarGroup</Name>
+								<Type>Group</Type>
+								<WidthMode>SizeToAvailable</WidthMode>
+								<FormControlExtension
+									i:nil="true" />
+								<Controls>
+									<!-- 行级标准按钮：新增/删除/网格编辑，Command 控件或菜单项 -->
+								</Controls>
+								<ArrangeMethod>HorizontalCenter</ArrangeMethod>
+								<FrameType>None</FrameType>
+								<Style>Toolbar</Style>
+							</AxFormControl>
+							<AxFormControl xmlns=""
+								i:type="AxFormGridControl">
+								<Name>LinesGrid</Name>
+								<Type>Grid</Type>
+								<HeightMode>SizeToContent</HeightMode>
+								<FormControlExtension
+									i:nil="true" />
+								<Controls>
+									<!-- 行字段列，首列 LineNum -->
+								</Controls>
+								<DataSource>HSO<Xxx>JournalTrans</DataSource>
+							</AxFormControl>
+						</Controls>
+					</AxFormControl>
+				</Controls>
+			</AxFormControl>
+		</Controls>
+	</Design>
+</AxForm>

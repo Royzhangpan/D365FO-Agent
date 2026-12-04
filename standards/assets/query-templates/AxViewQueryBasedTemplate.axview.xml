@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：查询引用式视图（首选）。标本：HSOBONIntegrationStagingView（HSO，复用 Union 查询）。
+     规则：
+     - <Query> 指向已有 AxQuery（视图随查询自动更新，Union 查询的字段对齐规则仍然生效）；
+     - 字段绑定：视图字段名可≠源字段名（语义不同的重命名，如 RecId→StagingRecId），
+       Union 查询的视图字段从第一个 RootDS 绑定；
+     - 可计算列（可过滤/可索引的派生值）见注释；display 方法仅限显示用途。 -->
+<AxView xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>View</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+public class HSO<Xxx>View extends common
+{
+}
+]]></Declaration>
+		<Methods />
+	</SourceCode>
+	<SubscriberAccessLevel>
+		<Read>Allow</Read>
+	</SubscriberAccessLevel>
+	<Query>HSO<Xxx>UnionQuery</Query>
+	<FieldGroups>
+		<AxTableFieldGroup>
+			<Name>AutoReport</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoLookup</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoIdentification</Name>
+			<AutoPopulate>Yes</AutoPopulate>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoSummary</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoBrowse</Name>
+			<Fields />
+		</AxTableFieldGroup>
+	</FieldGroups>
+	<Fields>
+		<!-- 绑定字段：Name=视图字段名，DataField=源字段名，DataSource=查询中的 DS 名。
+		<AxViewField xmlns="" i:type="AxViewFieldBound">
+			<Name>BatchId</Name>
+			<DataField>BatchId</DataField>
+			<DataSource>HSO<Aaa>Staging</DataSource>
+		</AxViewField>
+		-->
+		<!-- 可计算列示例（静态 server 方法拼 SQL 片段，可过滤可索引）：
+		<AxViewField xmlns="" i:type="AxViewFieldComputed">
+			<Name>Computed<Xxx></Name>
+			<ViewMethod>compute<Xxx></ViewMethod>
+		</AxViewField>
+		（对应在声明区添加：public static server str compute<Xxx>() { ... 返回 SQL 片段 ... }）
+		-->
+	</Fields>
+	<Indexes />
+	<Mappings />
+	<Relations />
+	<StateMachines />
+	<ViewMetadata>
+		<Name>Metadata</Name>
+		<SourceCode>
+			<Methods />
+		</SourceCode>
+		<DataSources />
+	</ViewMetadata>
+</AxView>

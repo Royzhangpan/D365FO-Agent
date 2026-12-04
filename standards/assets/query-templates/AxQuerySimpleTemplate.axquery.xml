@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：简单查询（单 RootDS）。标本：THK_VendPaymentReqWFDocuemnt（THK_BBG）。
+     决策：
+     - DynamicFields Yes（全字段）适合内部固定取数；对外暴露/大表取数改显式字段列表；
+     - 范围只放固定语义（如状态排除），易变条件在代码里 clone 后追加；
+     - 查询类保持空体，逻辑写在调用方。 -->
+<AxQuery xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns=""
+	i:type="AxQuerySimple">
+	<Name>HSO<Xxx>Query</Name>
+	<SourceCode>
+		<Methods>
+			<Method>
+				<Name>classDeclaration</Name>
+				<Source><![CDATA[
+[Query]
+public class HSO<Xxx>Query extends QueryRun
+{
+}
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+	<DataSources>
+		<AxQuerySimpleRootDataSource>
+			<Name>HSO<Xxx>Table</Name>
+			<DynamicFields>Yes</DynamicFields>
+			<Table>HSO<Xxx>Table</Table>
+			<DataSources />
+			<DerivedDataSources />
+			<Fields />
+			<Ranges>
+				<!-- 固定语义范围（按需）：
+				<AxQuerySimpleDataSourceRange>
+					<Name>Status</Name>
+					<Field>Status</Field>
+					<Value>NotProcessed</Value>
+				</AxQuerySimpleDataSourceRange>
+				-->
+			</Ranges>
+			<GroupBy />
+			<Having />
+			<OrderBy>
+				<!-- 排序字段（按需）： -->
+			</OrderBy>
+		</AxQuerySimpleRootDataSource>
+	</DataSources>
+</AxQuery>

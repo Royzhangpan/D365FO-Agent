@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：文件上传 UIBuilder（在 SysOperation 对话框中嵌入 FileUpload 控件）。
+     关键行为：
+     - build()：在对话框追加 FileUpload 控件（策略 = FileUploadTemporaryStorageStrategy，
+       上传结果自动打包进 FileUploadTemporaryStorageResult）；
+     - getFromDialog()：取上传结果 pack() 进契约容器（仅在确实上传成功时）；
+     - postRun()：先禁用 OK 按钮，上传完成事件触发后再启用，防止未上传就提交。
+     修正要点：契约获取加 as 转换；控件统一走 getFormControl 帮助方法；文件类型用容器字面量。
+     定制点：fileTypesAccepted 按需改为 ['.csv'] 等多种类型。 -->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>UploadUIBuilder</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// UI builder that adds a file upload control to the SysOperation dialog for <功能说明>.
+/// </summary>
+internal final class HSO<Xxx>UploadUIBuilder extends SysOperationAutomaticUIBuilder
+{
+    Dialog                          dialogLocal;
+    FileUploadBuild                 dialogFileUpload;
+    HSO<Xxx>UploadContract          contract;
+    FormControl                     okButton;
+    const str                       fileUploadControlName = 'FileUpload';
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>build</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Adds the file upload control to the dialog.
+    /// </summary>
+    public void build()
+    {
+        super();
+        contract    = this.dataContractObject() as HSO<Xxx>UploadContract;
+        dialogLocal = this.dialog();
+
+        DialogGroup uploadGroup = dialogLocal.addGroup();
+        uploadGroup.columns(2);
+
+        FormBuildControl formBuildControl = dialogLocal.formBuildDesign().control(uploadGroup.name());
+        dialogFileUpload = formBuildControl.addControlEx(classStr(FileUpload), fileUploadControlName);
+        dialogFileUpload.baseFileUploadStrategyClassName(classStr(FileUploadTemporaryStorageStrategy));
+        dialogFileUpload.style(FileUploadStyle::MinimalWithFilename);
+        // 允许的文件类型；按需增加 ['.xlsx', '.csv'] 等。
+        dialogFileUpload.fileTypesAccepted(['.xlsx']);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>getFromDialog</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Packs the completed upload result into the contract container.
+    /// </summary>
+    public void getFromDialog()
+    {
+        FileUpload fileUpload;
+
+        super();
+
+        fileUpload = this.getFormControl(dialogLocal, fileUploadControlName);
+
+        FileUploadTemporaryStorageResult fileUploadResult = fileUpload.getFileUploadResult();
+        if (fileUploadResult != null && fileUploadResult.getUploadStatus())
+        {
+            contract.parmFileUploadResult(fileUploadResult.pack());
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>getFormControl</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets a form control from the dialog by control name.
+    /// </summary>
+    /// <param name = "_dialog">The dialog form run.</param>
+    /// <param name = "_controlName">The control name.</param>
+    /// <returns>The FormControl instance.</returns>
+    protected FormControl getFormControl(Dialog _dialog, str _controlName)
+    {
+        return _dialog.formRun().control(_dialog.formRun().controlId(_controlName));
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>postRun</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Disables OK until the upload completes, then binds the upload-completed event.
+    /// </summary>
+    public void postRun()
+    {
+        FileUpload fileUpload;
+
+        okButton = dialogLocal.formRun().control(dialogLocal.formRun().controlId('CommandButton'));
+        okButton.enabled(false);
+
+        fileUpload = this.getFormControl(dialogLocal, fileUploadControlName);
+        fileUpload.notifyUploadCompleted += eventhandler(this.uploadCompleted);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>uploadCompleted</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Enables the OK button when the upload completes.
+    /// </summary>
+    protected void uploadCompleted()
+    {
+        okButton.enabled(true);
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

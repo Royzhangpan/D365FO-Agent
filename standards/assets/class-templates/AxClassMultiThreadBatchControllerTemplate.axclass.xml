@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：多线程批处理 Controller（SysOperationServiceController）。
+     职责：菜单项入口 → 弹参数对话框 → 启动服务；自身不拆任务（拆任务在 Service 内）。
+     注意：多线程只在批处理模式下生效——用户在对话框勾选 Batch（或异步模式）后
+     Service.createBatchTasks() 才会走 BatchHeader 拆分路径。
+     配套：Action 菜单项 ObjectType=Class 指向本类 main；标签先建 @HSO: 再引用。 -->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>BatchController</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Controller for the multi-threaded batch processing of <功能说明>.
+/// </summary>
+internal final class HSO<Xxx>BatchController extends SysOperationServiceController
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>new</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Initializes the controller with the service class and method.
+    /// </summary>
+    /// <param name = "_className">The service class name.</param>
+    /// <param name = "_methodName">The service method name.</param>
+    /// <param name = "_executionMode">The execution mode.</param>
+    protected void new(IdentifierName _className           = classStr(HSO<Xxx>BatchService),
+                       IdentifierName _methodName          = methodStr(HSO<Xxx>BatchService, process),
+                       SysOperationExecutionMode _executionMode = SysOperationExecutionMode::Synchronous)
+    {
+        super(_className, _methodName, _executionMode);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>construct</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Creates a new controller instance.
+    /// </summary>
+    /// <param name = "_mode">The execution mode.</param>
+    /// <returns>A new HSO<Xxx>BatchController instance.</returns>
+    public static HSO<Xxx>BatchController construct(SysOperationExecutionMode _mode = SysOperationExecutionMode::Synchronous)
+    {
+        return new HSO<Xxx>BatchController(
+            classStr(HSO<Xxx>BatchService),
+            methodStr(HSO<Xxx>BatchService, process),
+            _mode);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Entry point when invoked from a menu item.
+    /// </summary>
+    /// <param name = "_args">The Args passed from the menu item.</param>
+    public static void main(Args _args)
+    {
+        HSO<Xxx>BatchController controller = HSO<Xxx>BatchController::construct();
+
+        controller.initializeFromArgs(_args);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>defaultCaption</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Returns the caption of the SysOperation dialog.
+    /// </summary>
+    /// <returns>The dialog caption.</returns>
+    protected ClassDescription defaultCaption()
+    {
+        return "@HSO:<BatchProcessCaption>";
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

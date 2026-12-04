@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：Display 菜单项（打开窗体）。参考标本：HSOBONIntegrationParameters。
+     规则：命名与目标窗体同名；Label 用 @HSO:；必须配套 Maintain/View 成对权限；
+     配置键/Feature 按需加 <ConfigurationKey>/<FeatureClass>。 -->
+<AxMenuItemDisplay xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V1">
+	<Name>HSO<Xxx></Name>
+	<Label>@HSO:<Label></Label>
+	<!-- HelpText @HSO: 按需 -->
+	<Object>HSO<Xxx></Object>
+	<SubscriberAccessLevel>
+		<Read xmlns="">Allow</Read>
+	</SubscriberAccessLevel>
+</AxMenuItemDisplay>

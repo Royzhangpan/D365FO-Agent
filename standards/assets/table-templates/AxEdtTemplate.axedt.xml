@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：新建 EDT。
+     前置决策（按序）：
+     1) 先确认无语义匹配的标准 EDT（含来源表确认：有来源表直接复用其 EDT，不建新）；
+     2) Extends 可选：有语义匹配的标准 EDT 可继承（复用其格式/校验），没有则直接基础类型起步（StringSize 等按业务设置）；
+     3) Label + HelpText 必填且内容不同；
+     4) 用作某表主键字段时，TableReferences 必须指向该表。
+     类型切换：改 i:type —— AxEdtString/AxEdtInt/AxEdtInt64/AxEdtReal/AxEdtDate/AxEdtDateTime/AxEdtEnum/AxEdtContainer
+     常用附加属性（按需取消注释）：
+       String: <StringSize>20</StringSize> / <DisplayLength>15</DisplayLength>
+       Real:   <AllowNegative>No</AllowNegative>
+       Enum:   <EnumType><HSO<XxxEnum>></EnumType>
+       金额:   用标准 Amount 系 EDT，CurrencyCodeProperty 自动生效，勿自建 -->
+<AxEdt xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns=""
+	i:type="AxEdtString">
+	<Name>HSO<XxxEdt></Name>
+	<ArrayElements />
+	<!-- Extends 可选：需要继承语义匹配的标准 EDT 时取消注释并替换 EDT 名
+	<Extends><StandardBaseEdt></Extends>
+	-->
+	<HelpText>@HSO:<XxxEdt>Help</HelpText>
+	<Label>@HSO:<XxxEdt>Label</Label>
+	<Relations />
+	<StringSize>20</StringSize>
+	<TableReferences>
+		<!-- 仅当该 EDT 用作主键字段时启用：
+		<AxEdtTableReference xmlns=""
+			i:type="AxEdtTableReferenceBase">
+			<Name>References</Name>
+			<RelatedField>RecId</RelatedField>
+			<Table>HSO<XxxTable></Table>
+		</AxEdtTableReference>
+		-->
+	</TableReferences>
+</AxEdt>

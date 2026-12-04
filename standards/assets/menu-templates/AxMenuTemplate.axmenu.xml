@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：模块菜单。参考标本：HSOBONIntegration。
+     规则：
+     - 标准子菜单组固定三个：Setup（@SYS333869）、PeriodicTasks（@SYS76406）、InquiriesAndReports（查询/报表）；
+     - 元素只引用 MenuItemName（Display 默认类型；Action 需显式 MenuItemType + Parameters）；
+     - 菜单组排列：Setup 在前、PeriodicTasks 次之、查询报表在后（遵循 HSO 标本顺序）；
+     - 子菜单标签复用标准标签（@SYS/@模块），不新建 @HSO:；菜单项自身标签来自菜单项定义。 -->
+<AxMenu xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V1">
+	<Name>HSO<Xxx></Name>
+	<Label>@HSO:<ModuleCaption></Label>
+	<Elements>
+		<AxMenuElement xmlns=""
+			i:type="AxMenuElementSubMenu">
+			<Name>Setup</Name>
+			<Label>@SYS333869</Label>
+			<Elements>
+				<!-- 参数/主数据/映射表等 Display 菜单项： -->
+				<AxMenuElement xmlns=""
+					i:type="AxMenuElementMenuItem">
+					<Name>HSO<Xxx></Name>
+					<MenuItemName>HSO<Xxx></MenuItemName>
+				</AxMenuElement>
+			</Elements>
+		</AxMenuElement>
+		<AxMenuElement xmlns=""
+			i:type="AxMenuElementSubMenu">
+			<Name>PeriodicTasks</Name>
+			<Label>@SYS76406</Label>
+			<Elements>
+				<!-- Action 菜单项（批处理/过账）：MenuItemType 必须显式 Action。
+				<AxMenuElement xmlns="" i:type="AxMenuElementMenuItem">
+					<Name>HSO<Xxx><Action></Name>
+					<MenuItemName>HSO<Xxx><Action></MenuItemName>
+					<MenuItemType>Action</MenuItemType>
+					<Parameters>HSO<Xxx>Service.process</Parameters>
+				</AxMenuElement>
+				-->
+			</Elements>
+		</AxMenuElement>
+		<AxMenuElement xmlns=""
+			i:type="AxMenuElementSubMenu">
+			<Name>InquiriesAndReports</Name>
+			<Label>@AccountsPayable:InquiriesAndReports</Label>
+			<Elements>
+				<!-- 查询/日志/报表类 Display 与 Output 菜单项 -->
+			</Elements>
+		</AxMenuElement>
+	</Elements>
+</AxMenu>

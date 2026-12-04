@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：查询扩展（给标准查询加字段/范围）。标本：TrvWorkflowExpHeader.THK_BBG（THK_BBG）。
+     规则：
+     - 文件名 = 原查询名.<Model>.xml（如 TrvWorkflowExpHeader.THK_BBG）；
+     - 加字段：<Fields> + <Parent> 指向目标 DS 名（标本验证的元素名 AxQueryExtensionQueryDataSourceField）；
+     - 加范围/改属性：用 <RangeModifications> / <PropertyModifications>，建议在 VS 查询扩展设计器里操作后核对 XML；
+     - 禁止空壳扩展（所有修改节为空即无意义，参考反面教材 PurchReqDocument.THK_BBG）。 -->
+<AxQuerySimpleExtension xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name><标准查询名>.<Model></Name>
+	<DataSources />
+	<Fields>
+		<!-- 加字段示例（Parent=目标数据源名）：
+		<AxQueryExtensionQueryDataSourceField>
+			<Parent>TrvExpTable</Parent>
+			<QueryDataSourceField>
+				<Name>HSO_<Field></Name>
+				<Field>HSO_<Field></Field>
+			</QueryDataSourceField>
+		</AxQueryExtensionQueryDataSourceField>
+		-->
+	</Fields>
+	<OrderByFields />
+	<PropertyModifications />
+	<RangeModifications />
+	<Ranges />
+	<Relations />
+	<RootDataSources />
+</AxQuerySimpleExtension>

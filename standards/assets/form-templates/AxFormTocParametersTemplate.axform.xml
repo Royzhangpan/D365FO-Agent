@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：模块参数窗体（参考 VendParameters / HSO 标本 HSOBONIntegrationParameters）。
+     Pattern=TableOfContents 1.1：每个 TabPage = TOCTitleContainer 标题组（MainInstruction 静态文本）
+     + FieldsFieldGroups 正文组。
+     规则：参数 DS 禁建/禁删（AllowCreate/AllowDelete No）；参数记录存在性由表层 find/ensure 保证；
+     参数表单不配 TitleDataSource；控件命名 <DS>_<字段>。 -->
+<AxForm xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V6">
+	<Name>HSO<Xxx>Parameters</Name>
+	<SourceCode>
+		<Methods xmlns="">
+			<Method>
+				<Name>classDeclaration</Name>
+				<Source><![CDATA[
+/// <summary>
+/// Parameter form for <模块说明>.
+/// </summary>
+[Form]
+public class HSO<Xxx>Parameters extends FormRun
+{
+}
+]]></Source>
+			</Method>
+			<Method>
+				<Name>init</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Ensures the parameter record of the current legal entity exists.
+    /// </summary>
+    public void init()
+    {
+        super();
+
+        // 参数记录保证存在（表层 find 仅读；如需自动建档，在表加 ensure 方法）：
+        // HSO<Xxx>Parameters::find();
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+		<DataSources xmlns="" />
+		<DataControls xmlns="" />
+		<Members xmlns="" />
+	</SourceCode>
+	<DataSources>
+		<AxFormDataSource xmlns="">
+			<Name>HSO<Xxx>Parameters</Name>
+			<Table>HSO<Xxx>Parameters</Table>
+			<Fields>
+				<!-- 仅列出窗体上用到的字段 + 框架字段。示例： -->
+				<AxFormDataSourceField>
+					<DataField>RecId</DataField>
+				</AxFormDataSourceField>
+			</Fields>
+			<ReferencedDataSources />
+			<DataSourceLinks />
+			<DerivedDataSources />
+			<!-- 参数窗体固定：允许编辑、禁增删。 -->
+			<AllowCreate>No</AllowCreate>
+			<AllowDelete>No</AllowDelete>
+			<AllowEdit>Yes</AllowEdit>
+		</AxFormDataSource>
+	</DataSources>
+	<Design>
+		<Caption xmlns="">@HSO:<ParametersCaption></Caption>
+		<Pattern xmlns="">TableOfContents</Pattern>
+		<PatternVersion xmlns="">1.1</PatternVersion>
+		<Style xmlns="">TableOfContents</Style>
+		<Controls xmlns="">
+			<AxFormControl xmlns=""
+				i:type="AxFormTabControl">
+				<Name>FormTabControl1</Name>
+				<Type>Tab</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<Controls>
+					<!-- 每个 TabPage 按此结构复制：标题组（TOCTitleContainer）+ 正文组（FieldsFieldGroups）。 -->
+					<AxFormControl xmlns=""
+						i:type="AxFormTabPageControl">
+						<Name>TabGeneral</Name>
+						<Type>TabPage</Type>
+						<FormControlExtension
+							i:nil="true" />
+						<Controls>
+							<AxFormControl xmlns=""
+								i:type="AxFormGroupControl">
+								<Name>GeneralTitleGroup</Name>
+								<Skip>Yes</Skip>
+								<Type>Group</Type>
+								<WidthMode>SizeToAvailable</WidthMode>
+								<FormControlExtension
+									i:nil="true" />
+								<Controls>
+									<AxFormControl xmlns=""
+										i:type="AxFormStaticTextControl">
+										<Name>GeneralMainInstruction</Name>
+										<Skip>Yes</Skip>
+										<Type>StaticText</Type>
+										<WidthMode>SizeToAvailable</WidthMode>
+										<FormControlExtension
+											i:nil="true" />
+										<Style>MainInstruction</Style>
+										<Text>@HSO:<TabHelp></Text>
+									</AxFormControl>
+								</Controls>
+								<AllowUserSetup>No</AllowUserSetup>
+								<FrameType>None</FrameType>
+								<Style>TOCTitleContainer</Style>
+							</AxFormControl>
+							<AxFormControl xmlns=""
+								i:type="AxFormGroupControl">
+								<Name>GeneralBodyGroup</Name>
+								<HeightMode>SizeToAvailable</HeightMode>
+								<Pattern>FieldsFieldGroups</Pattern>
+								<PatternVersion>1.1</PatternVersion>
+								<Type>Group</Type>
+								<WidthMode>SizeToAvailable</WidthMode>
+								<FormControlExtension
+									i:nil="true" />
+								<Controls>
+									<!-- 参数字段：<AxFormControl i:type="AxFormStringControl"><Name>DS_Field</Name>
+									<AutoDeclaration>Yes</AutoDeclaration><Type>String</Type><DataField>Field</DataField>
+									<DataSource>DS</DataSource></AxFormControl> -->
+								</Controls>
+								<ColumnsMode>Fill</ColumnsMode>
+								<DataSource>HSO<Xxx>Parameters</DataSource>
+								<FrameType>None</FrameType>
+							</AxFormControl>
+						</Controls>
+						<Caption>@HSO:<TabCaption></Caption>
+					</AxFormControl>
+				</Controls>
+			</AxFormControl>
+		</Controls>
+	</Design>
+</AxForm>

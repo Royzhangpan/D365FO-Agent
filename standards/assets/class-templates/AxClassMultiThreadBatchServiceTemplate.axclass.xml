@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：多线程批处理 Service（多线程核心）。
+     模式：批处理模式下把记录按 parmBatchSize 分组，每组通过 BatchHeader.addRuntimeTask
+     创建并行 BatchTask；非批处理模式单线程全量处理。
+     修正要点（相对常见错误版模板）：
+     1) 分组数据通过 taskService.parmRecordRecIds(group) 挂到任务实例上随任务序列化，绝不丢弃；
+     2) 分组循环只在 while(le.moveNext()) 中消费枚举器一次，组满即提交，循环结束补交尾组；
+     3) 批处理判断用框架方法 this.batchInfo() != null；
+     4) 标签先在 HSO 标签文件创建（@HSO:）再引用，禁止 @SYS: 带冒号语法。
+     定制点：① buildRecordRecIdList() 换成业务表查询；② processRecordGroup() 内 TODO 换业务逻辑。 -->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>BatchService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Multi-threaded batch processing service for <功能说明>.
+/// </summary>
+/// <remarks>
+/// Batch mode: splits records into groups and creates one parallel BatchTask per group.
+/// Non-batch mode: processes all records in a single thread.
+/// </remarks>
+internal final class HSO<Xxx>BatchService extends SysOperationServiceBase
+{
+    #OCCRetryCount
+    HSO<Xxx>BatchContract   contract;
+    List                    recordRecIds;
+    int                     totalProcessed;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmRecordRecIds</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the RecId list assigned to this instance/task.
+    /// </summary>
+    /// <param name = "_recordRecIds">List of Int64 RecIds.</param>
+    /// <returns>List of Int64 RecIds.</returns>
+    public List parmRecordRecIds(List _recordRecIds = recordRecIds)
+    {
+        recordRecIds = _recordRecIds;
+        return recordRecIds;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>process</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Main entry point: delegates to multi-threaded (batch) or single-threaded processing.
+    /// </summary>
+    /// <param name = "_contract">The data contract with user parameters.</param>
+    [SysEntryPointAttribute(true)]
+    public void process(HSO<Xxx>BatchContract _contract)
+    {
+        contract = _contract;
+
+        if (this.isRunningInBatch())
+        {
+            this.createBatchTasks();
+        }
+        else
+        {
+            this.processSingleThread();
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>isRunningInBatch</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Checks whether the current execution runs within a batch context.
+    /// </summary>
+    /// <returns>True if running in batch; otherwise, false.</returns>
+    private boolean isRunningInBatch()
+    {
+        return this.batchInfo() != null;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>createBatchTasks</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Splits records into groups and creates one parallel runtime BatchTask per group.
+    /// </summary>
+    private void createBatchTasks()
+    {
+        BatchHeader batchHeader;
+        List        group;
+        List        recIds = this.buildRecordRecIdList();
+        ListEnumerator le;
+
+        if (!recIds.elements())
+        {
+            info("@HSO:<NoRecordsToProcess>");
+            return;
+        }
+
+        batchHeader = BatchHeader::construct(this.batchInfo().parmBatchHeaderId());
+        batchHeader.parmCaption(strFmt("@HSO:<BatchTasksCaption>", this.batchInfo().parmCaption()));
+
+        group = new List(Types::Int64);
+        le = recIds.getEnumerator();
+
+        // 分组：枚举器只在 moveNext() 处消费一次；组满即提交任务；结束后补交尾组。
+        while (le.moveNext())
+        {
+            group.addEnd(le.current());
+
+            if (group.elements() >= contract.parmBatchSize())
+            {
+                this.addBatchTask(batchHeader, group);
+                group = new List(Types::Int64);
+            }
+        }
+
+        if (group.elements() > 0)
+        {
+            this.addBatchTask(batchHeader, group);
+        }
+
+        batchHeader.saveBatchHeader();
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>addBatchTask</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Creates one runtime batch task processing the given record group.
+    /// </summary>
+    /// <param name = "_batchHeader">The batch header owning the task.</param>
+    /// <param name = "_recordRecIds">RecId list assigned to this task.</param>
+    private void addBatchTask(BatchHeader _batchHeader, List _recordRecIds)
+    {
+        HSO<Xxx>BatchService taskService = new HSO<Xxx>BatchService();
+
+        // 关键：分组数据挂到任务实例上，随任务一起序列化传给子任务。
+        taskService.parmRecordRecIds(_recordRecIds);
+        _batchHeader.addRuntimeTask(taskService, methodStr(HSO<Xxx>BatchService, processRecordGroup));
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>processSingleThread</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Processes all records in a single thread (non-batch mode).
+    /// </summary>
+    private void processSingleThread()
+    {
+        List recIds = this.buildRecordRecIdList();
+
+        if (!recIds.elements())
+        {
+            info("@HSO:<NoRecordsToProcess>");
+            return;
+        }
+
+        totalProcessed = 0;
+        this.parmRecordRecIds(recIds);
+        this.processRecordGroup();
+
+        info(strFmt("@HSO:<ProcessedCount>", totalProcessed));
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>processRecordGroup</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Processes the record group assigned to this instance. Called by each batch task.
+    /// Replace the TODO section with the actual business logic.
+    /// </summary>
+    public void processRecordGroup()
+    {
+        // TODO: 按业务表改写。示例：逐记录事务 + 死锁/并发冲突重试。
+        /*
+        MyTable myTable;
+        ListEnumerator le = this.parmRecordRecIds().getEnumerator();
+
+        while (le.moveNext())
+        {
+            ttsbegin;
+            try
+            {
+                select firstonly forupdate myTable
+                    where myTable.RecId == le.current();
+
+                if (myTable.RecId)
+                {
+                    // TODO: business logic; keep update() paired with validateWrite() as needed.
+                    myTable.update();
+                    totalProcessed++;
+                }
+
+                ttscommit;
+            }
+            catch (Exception::Deadlock)
+            {
+                if (xSession::currentRetryCount() >= #RetryNum)
+                {
+                    throw Exception::Deadlock;
+                }
+                retry;
+            }
+            catch (Exception::UpdateConflict)
+            {
+                if (appl.ttsLevel() == 0)
+                {
+                    if (xSession::currentRetryCount() >= #RetryNum)
+                    {
+                        throw Exception::UpdateConflictNotRecovered;
+                    }
+                    retry;
+                }
+                throw Exception::UpdateConflict;
+            }
+        }
+        */
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>buildRecordRecIdList</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Builds the RecId list of records to process. Replace the query with the business table.
+    /// </summary>
+    /// <returns>List of Int64 RecIds.</returns>
+    private List buildRecordRecIdList()
+    {
+        List recIdList = new List(Types::Int64);
+
+        // TODO: 换成业务表查询，用 contract 参数过滤。示例：
+        // MyTable myTable;
+        //
+        // while select RecId from myTable
+        //     where myTable.TransDate >= contract.parmTransDate()
+        //         && (contract.parmIncludeInactive() == NoYes::Yes || myTable.Status != MyStatus::Inactive)
+        // {
+        //     recIdList.addEnd(myTable.RecId);
+        // }
+
+        return recIdList;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

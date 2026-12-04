@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：文件上传 Service（Excel 解析 + 逐行处理）。
+     配套：Contract（容器存 FileUploadTemporaryStorageResult.pack()）+ UIBuilder（对话框上传控件）+ Controller。
+     修正要点（相对常见错误版模板）：
+     1) process() 先校验契约容器与上传状态，防止空文件崩溃；
+     2) 事务改为逐行 ttsbegin/ttscommit（行失败仅计数不阻断整批；如需"全有或全无"，
+        改为整体单事务并在 errorCount>0 时 ttsabort + throw）；
+     3) Deadlock/UpdateConflict 重试带 #RetryNum 上限守卫；
+     4) .NET 属性统一 get_Text()/get_Value() 访问器风格；
+     5) 标签先建 @HSO: 再引用，禁止 @CB:/@SYS: 带冒号语法。
+     注意：文件上传建议同步运行——FileUploadTemporaryStorageResult 临时文件有时效，不建议改为批处理。
+     定制点：① processExcelRow() 列映射；② insertOrUpdateRecord() 落库逻辑。 -->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>UploadService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+using OfficeOpenXml;
+/// <summary>
+/// File upload service for <功能说明>. Reads the uploaded Excel file and processes each row.
+/// </summary>
+/// <remarks>
+/// Runs synchronously from the SysOperation dialog. Temporary upload results are
+/// deleted after processing.
+/// </remarks>
+internal final class HSO<Xxx>UploadService extends SysOperationServiceBase
+{
+    #OCCRetryCount
+    OfficeOpenXml.ExcelRange    cell;
+    int                         insertCount;
+    int                         updateCount;
+    int                         errorCount;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>process</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Main entry point: unpacks the uploaded file and processes the Excel data.
+    /// </summary>
+    /// <param name = "_contract">The data contract containing the packed upload result.</param>
+    public void process(HSO<Xxx>UploadContract _contract)
+    {
+        FileUploadTemporaryStorageResult fileUploadResult;
+
+        if (!_contract.parmFileUploadResult())
+        {
+            error("@HSO:<NoFileUploaded>");
+            return;
+        }
+
+        fileUploadResult = new FileUploadTemporaryStorageResult();
+        fileUploadResult.unpack(_contract.parmFileUploadResult());
+
+        if (!fileUploadResult.getUploadStatus())
+        {
+            error("@HSO:<NoFileUploaded>");
+            return;
+        }
+
+        using (System.IO.Stream stream = fileUploadResult.openResult())
+        {
+            using (ExcelPackage package = new ExcelPackage(stream))
+            {
+                OfficeOpenXml.ExcelWorksheet worksheet = package.get_Workbook().get_Worksheets().get_Item(1);
+
+                this.readExcelData(worksheet);
+            }
+
+            fileUploadResult.deleteResult();
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>readExcelData</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Reads the worksheet row by row starting from row 2 (row 1 is the header).
+    /// Each row is processed in its own transaction; a failed row does not block the rest.
+    /// </summary>
+    /// <param name = "_worksheet">The Excel worksheet to read.</param>
+    private void readExcelData(OfficeOpenXml.ExcelWorksheet _worksheet)
+    {
+        int rowCount = _worksheet.get_Dimension().get_End().get_Row();
+        int row;
+
+        cell = _worksheet.get_Cells();
+        row = 2;
+
+        while (row <= rowCount)
+        {
+            // 空行跳过：按首列文本判断。
+            if (cell.get_Item(row, 1).get_Text() == '')
+            {
+                row++;
+                continue;
+            }
+
+            ttsbegin;
+            try
+            {
+                this.processExcelRow(row);
+                ttscommit;
+            }
+            catch (Exception::Error)
+            {
+                // 单行失败不阻断整批；如需"全有或全无"，改为整体单事务并在此计数后统一回滚。
+                errorCount++;
+                warning(strFmt("@HSO:<RowProcessingError>", row));
+            }
+            catch (Exception::Deadlock)
+            {
+                if (xSession::currentRetryCount() >= #RetryNum)
+                {
+                    throw Exception::Deadlock;
+                }
+                retry;
+            }
+            catch (Exception::UpdateConflict)
+            {
+                if (appl.ttsLevel() == 0)
+                {
+                    if (xSession::currentRetryCount() >= #RetryNum)
+                    {
+                        throw Exception::UpdateConflictNotRecovered;
+                    }
+                    retry;
+                }
+                throw Exception::UpdateConflict;
+            }
+
+            row++;
+        }
+
+        info(strFmt("@HSO:<FileUploadSummary>", insertCount, updateCount, errorCount));
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>processExcelRow</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Reads one Excel row into typed fields. Replace with the actual column mapping.
+    /// </summary>
+    /// <param name = "_row">The current row number.</param>
+    private void processExcelRow(int _row)
+    {
+        // TODO: 替换为实际列映射。示例：
+        //
+        // str      field1 = cell.get_Item(_row, 1).get_Text();              // Column A
+        // int      field2 = str2Int(cell.get_Item(_row, 2).get_Text());     // Column B
+        // real     field3 = str2Num(cell.get_Item(_row, 3).get_Text());     // Column C
+        // TransDate field4 = DateTimeUtil::date(System.Convert::ToDateTime(cell.get_Item(_row, 4).get_Value())); // Column D
+        //
+        // this.insertOrUpdateRecord(field1, field2, field3, field4);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>insertOrUpdateRecord</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Inserts or updates a record from one Excel row. Replace with the actual table logic.
+    /// </summary>
+    private void insertOrUpdateRecord()
+    {
+        // TODO: 替换为实际落库逻辑。要点：validateWrite 与 insert/update 成对出现。示例：
+        //
+        // MyTable myTable;
+        //
+        // select firstonly forupdate myTable
+        //     where myTable.KeyField == _keyField;
+        //
+        // if (myTable.RecId)
+        // {
+        //     myTable.Field1 = _field1;
+        //     myTable.Field2 = _field2;
+        //     if (myTable.validateWrite())
+        //     {
+        //         myTable.update();
+        //         updateCount++;
+        //     }
+        //     else
+        //     {
+        //         errorCount++;
+        //     }
+        // }
+        // else
+        // {
+        //     myTable.clear();
+        //     myTable.KeyField = _keyField;
+        //     myTable.Field1 = _field1;
+        //     myTable.Field2 = _field2;
+        //     if (myTable.validateWrite())
+        //     {
+        //         myTable.insert();
+        //         insertCount++;
+        //     }
+        //     else
+        //     {
+        //         errorCount++;
+        //     }
+        // }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：多线程批处理 Contract（用户对话框参数）。
+     规则：
+     - [DataContractAttribute] + implements SysOperationInitializable（initialize() 提供默认值）；
+     - parm 方法三件套：DataMemberAttribute / SysOperationLabelAttribute / SysOperationDisplayOrderAttribute；
+     - 标签用 @HSO:（先在标签文件创建）；禁止 literalStr("@SYS:...")；
+     - batchSize = 每线程处理记录数（默认 100），实际并行度还受批处理服务器线程数限制。 -->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>BatchContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Data contract for the batch processing of <功能说明>.
+/// </summary>
+[DataContractAttribute]
+public class HSO<Xxx>BatchContract implements SysOperationInitializable
+{
+    TransDate   transDate;
+    int         batchSize;
+    NoYes       includeInactive;
+
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmTransDate</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the transaction date filter.
+    /// </summary>
+    /// <param name = "_transDate">The transaction date.</param>
+    /// <returns>The transaction date.</returns>
+    [
+        DataMemberAttribute('TransDate'),
+        SysOperationLabelAttribute(literalStr("@HSO:<TransDateLabel>")),
+        SysOperationDisplayOrderAttribute('1')
+    ]
+    public TransDate parmTransDate(TransDate _transDate = transDate)
+    {
+        transDate = _transDate;
+        return transDate;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmBatchSize</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets the number of records processed per parallel thread.
+    /// </summary>
+    /// <param name = "_batchSize">Records per thread.</param>
+    /// <returns>Records per thread.</returns>
+    [
+        DataMemberAttribute('BatchSize'),
+        SysOperationLabelAttribute(literalStr("@HSO:<BatchSizeLabel>")),
+        SysOperationDisplayOrderAttribute('2')
+    ]
+    public int parmBatchSize(int _batchSize = batchSize)
+    {
+        batchSize = _batchSize;
+        return batchSize;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmIncludeInactive</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Gets or sets whether inactive records are included.
+    /// </summary>
+    /// <param name = "_includeInactive">Include inactive records.</param>
+    /// <returns>Include inactive records.</returns>
+    [
+        DataMemberAttribute('IncludeInactive'),
+        SysOperationLabelAttribute(literalStr("@HSO:<IncludeInactiveLabel>")),
+        SysOperationDisplayOrderAttribute('3')
+    ]
+    public NoYes parmIncludeInactive(NoYes _includeInactive = includeInactive)
+    {
+        includeInactive = _includeInactive;
+        return includeInactive;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>initialize</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Initializes the contract default values. Called by the framework on dialog open.
+    /// </summary>
+    public void initialize()
+    {
+        transDate       = DateTimeUtil::getSystemDate(DateTimeUtil::getUserPreferredTimeZone());
+        batchSize       = 100;
+        includeInactive = NoYes::No;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

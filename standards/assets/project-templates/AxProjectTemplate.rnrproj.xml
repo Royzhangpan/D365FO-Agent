@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：Dynamics 365 Unified Operations 项目骨架（.rnrproj）。
+     标本：HSO_Roy_BONInterface_20261105.rnrproj。
+     用法：不要直接复制本文件——在 VS 里新建项目（ProjectGuid 必须自动生成），
+     然后对照本模板核对 PropertyGroup 设置与 Folder 清单。
+     关键设置：
+     - Model：目标模型，一个项目一个模型
+     - DBSyncInBuild True：有表结构变更必须开（Debug 配置）
+     - GenerateCrossReferences True；RunAppCheckerRules False（交付前临时开跑一轮）
+     - Partition initial；StartupType：Class/Form 按入口选择 -->
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <BuildTasksDirectory Condition=" '$(BuildTasksDirectory)' == ''">$(MSBuildProgramFiles32)\MSBuild\Microsoft\Dynamics\AX</BuildTasksDirectory>
+    <Model>HSO</Model>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <OutputPath>bin</OutputPath>
+    <SchemaVersion>2.0</SchemaVersion>
+    <GenerateCrossReferences>True</GenerateCrossReferences>
+    <RunAppCheckerRules>False</RunAppCheckerRules>
+    <LogAppcheckerDiagsAsErrors>False</LogAppcheckerDiagsAsErrors>
+    <DeployOnline>False</DeployOnline>
+    <ProjectGuid>{VS 新建时自动生成，禁止沿用旧 GUID}</ProjectGuid>
+    <Name>HSO_<人名或任务号>_<特性>_<YYYYMMDD></Name>
+    <RootNamespace>与 Name 相同</RootNamespace>
+    <StartupType>Class</StartupType>
+    <SccProjectName>SAK</SccProjectName>
+    <SccProvider>SAK</SccProvider>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccLocalPath>SAK</SccLocalPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
+    <Configuration>Debug</Configuration>
+    <DBSyncInBuild>True</DBSyncInBuild>
+    <GenerateFormAdaptors>False</GenerateFormAdaptors>
+    <Company>
+    </Company>
+    <Partition>initial</Partition>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DataEntityExpandParentChildRelations>False</DataEntityExpandParentChildRelations>
+    <DataEntityUseLabelTextAsFieldName>False</DataEntityUseLabelTextAsFieldName>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <DebugSymbols>true</DebugSymbols>
+    <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 标准 Folder 集合（17 个，VS 新建项目默认；Security Privileges 等缺失文件夹由 VS 在添加元素时自动补） -->
+    <Folder Include="Action Menu Items\" />
+    <Folder Include="Base Enums\" />
+    <Folder Include="Classes\" />
+    <Folder Include="Display Menu Items\" />
+    <Folder Include="EDT Strings\" />
+    <Folder Include="Form Extensions\" />
+    <Folder Include="Forms\" />
+    <Folder Include="Label Files\" />
+    <Folder Include="Maps\" />
+    <Folder Include="Menu Extensions\" />
+    <Folder Include="Menus\" />
+    <Folder Include="Service Groups\" />
+    <Folder Include="Services\" />
+    <Folder Include="Simple Queries\" />
+    <Folder Include="Table Extensions\" />
+    <Folder Include="Tables\" />
+    <Folder Include="Views\" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Content 条目由 VS 自动维护，勿手写。各类型 Link 格式对照（每类型一条示例）：
+    <Content Include="AxClass\HSO<Xxx>Service"><SubType>Content</SubType><Name>HSO<Xxx>Service</Name><Link>Classes\HSO<Xxx>Service</Link></Content>
+    <Content Include="AxTableExtension\CustTable.HSO"><SubType>Content</SubType><Name>CustTable.HSO</Name><Link>Table Extensions\CustTable.HSO</Link></Content>
+    <Content Include="AxFormExtension\CustTable.HSO"><SubType>Content</SubType><Name>CustTable.HSO</Name><Link>Form Extensions\CustTable.HSO</Link></Content>
+    <Content Include="AxLabelFile\HSO_en-US"><SubType>Content</SubType><Name>HSO_en-US</Name><Link>Label Files\HSO_en-US</Link></Content>
+    <Content Include="HSO.en-US.label.txt"><SubType>Content</SubType><Name>HSO.en-US.label.txt</Name><DependentUpon>AxLabelFile\HSO_en-US</DependentUpon></Content>
+    <Content Include="AxMenuItemDisplay\HSO<Xxx>"><SubType>Content</SubType><Name>HSO<Xxx></Name><Link>Display Menu Items\HSO<Xxx></Link></Content>
+    <Content Include="AxMenuItemAction\HSO<Xxx>"><SubType>Content</SubType><Name>HSO<Xxx></Name><Link>Action Menu Items\HSO<Xxx></Link></Content>
+    <Content Include="AxQuery\HSO<Xxx>Query"><SubType>Content</SubType><Name>HSO<Xxx>Query</Name><Link>Simple Queries\HSO<Xxx>Query</Link></Content>
+    <Content Include="AxView\HSO<Xxx>View"><SubType>Content</SubType><Name>HSO<Xxx>View</Name><Link>Views\HSO<Xxx>View</Link></Content>
+    <Content Include="AxServiceGroup\HSO<Xxx>ServiceGroup"><SubType>Content</SubType><Name>HSO<Xxx>ServiceGroup</Name><Link>Service Groups\HSO<Xxx>ServiceGroup</Link></Content>
+    -->
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.Common.targets" />
+  <Import Project="$(BuildTasksDirectory)\Microsoft.Dynamics.Framework.Tools.BuildTasks.17.0.targets" />
+</Project>

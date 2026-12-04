@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：多记录设置/分组窗体（参考 SalesPool / HSO 标本 HSOBONInterfaceMappingTable）。
+     Pattern=SimpleList 1.1：ActionPane + CustomAndQuickFilters（QuickFilter 扩展控件）+ Grid。
+     网格列一律绑 EDT 字段；QuickFilter 的 targetControlName 指向网格控件名；
+     排序字段应为非唯一索引字段（AllowDuplicates Yes 的索引）。 -->
+<AxForm xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="Microsoft.Dynamics.AX.Metadata.V6">
+	<Name>HSO<Xxx>Type</Name>
+	<SourceCode>
+		<Methods xmlns="">
+			<Method>
+				<Name>classDeclaration</Name>
+				<Source><![CDATA[
+/// <summary>
+/// Simple list form for <设置说明>.
+/// </summary>
+[Form]
+public class HSO<Xxx>Type extends FormRun
+{
+}
+]]></Source>
+			</Method>
+		</Methods>
+		<DataSources xmlns="" />
+		<DataControls xmlns="" />
+		<Members xmlns="" />
+	</SourceCode>
+	<DataSources>
+		<AxFormDataSource xmlns="">
+			<Name>HSO<Xxx>Type</Name>
+			<Table>HSO<Xxx>Type</Table>
+			<Fields>
+				<!-- 窗体用到的字段 + 框架字段（RecId/TableId/DataAreaId）。 -->
+				<AxFormDataSourceField>
+					<DataField>RecId</DataField>
+				</AxFormDataSourceField>
+			</Fields>
+			<ReferencedDataSources />
+			<DataSourceLinks />
+			<DerivedDataSources />
+			<InsertAtBottom>Yes</InsertAtBottom>
+		</AxFormDataSource>
+	</DataSources>
+	<Design>
+		<Caption xmlns="">@HSO:<Caption></Caption>
+		<Pattern xmlns="">SimpleList</Pattern>
+		<PatternVersion xmlns="">1.1</PatternVersion>
+		<Style xmlns="">SimpleList</Style>
+		<DataSource xmlns="">HSO<Xxx>Type</DataSource>
+		<TitleDataSource xmlns="">HSO<Xxx>Type</TitleDataSource>
+		<Controls xmlns="">
+			<AxFormControl xmlns=""
+				i:type="AxFormActionPaneControl">
+				<Name>FormActionPaneControl1</Name>
+				<Type>ActionPane</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<Controls />
+			</AxFormControl>
+			<AxFormControl xmlns=""
+				i:type="AxFormGroupControl">
+				<Name>FilterGroup</Name>
+				<Pattern>CustomAndQuickFilters</Pattern>
+				<PatternVersion>1.1</PatternVersion>
+				<Type>Group</Type>
+				<WidthMode>SizeToAvailable</WidthMode>
+				<FormControlExtension
+					i:nil="true" />
+				<Controls>
+					<AxFormControl>
+						<Name>QuickFilterControl1</Name>
+						<FormControlExtension>
+							<Name>QuickFilterControl</Name>
+							<ExtensionComponents />
+							<ExtensionProperties>
+								<AxFormControlExtensionProperty>
+									<Name>targetControlName</Name>
+									<Type>String</Type>
+									<!-- 指向下方网格控件名 -->
+									<String>FormGridControl1</String>
+								</AxFormControlExtensionProperty>
+								<AxFormControlExtensionProperty>
+									<Name>placeholderText</Name>
+									<Type>String</Type>
+								</AxFormControlExtensionProperty>
+								<AxFormControlExtensionProperty>
+									<Name>defaultColumnName</Name>
+									<Type>String</Type>
+									<!-- 默认过滤列，如 <键字段> -->
+								</AxFormControlExtensionProperty>
+							</ExtensionProperties>
+						</FormControlExtension>
+					</AxFormControl>
+				</Controls>
+				<ArrangeMethod>HorizontalLeft</ArrangeMethod>
+				<FrameType>None</FrameType>
+				<Style>CustomFilter</Style>
+				<ViewEditMode>Edit</ViewEditMode>
+			</AxFormControl>
+			<AxFormControl xmlns=""
+				i:type="AxFormGridControl">
+				<Name>FormGridControl1</Name>
+				<Type>Grid</Type>
+				<FormControlExtension
+					i:nil="true" />
+				<Controls>
+					<!-- 网格列：<AxFormControl i:type="AxFormStringControl"><Name>DS_Field</Name>
+					<Type>String</Type><DataField>Field</DataField><DataSource>DS</DataSource></AxFormControl>
+					（枚举列用 AxFormComboBoxControl，引用列用 AxFormReferenceGroupControl） -->
+				</Controls>
+				<DataSource>HSO<Xxx>Type</DataSource>
+			</AxFormControl>
+		</Controls>
+	</Design>
+</AxForm>

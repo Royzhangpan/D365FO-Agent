@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：内联元数据式视图（一次性多表连接）。标本：THK_CrossAccessUserListLineView（THK_BBG）。
+     规则：
+     - ViewMetadata 内嵌 RootDS→EmbeddedDS 链；关系必须显式三元组
+       （AxQuerySimpleDataSourceRelation：Field=本 DS 字段 / JoinDataSource=要连接的 DS / RelatedField=对端字段），
+       不依赖表级关系；
+     - 字段绑定 AxViewFieldBound 可跨多个 DS 取字段；
+     - 仅显示用途的派生值可用视图 display 方法（声明区重写）；可过滤的派生列用可计算列。 -->
+<AxView xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>View</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+public class HSO<Xxx>View extends common
+{
+}
+]]></Declaration>
+		<Methods />
+	</SourceCode>
+	<SubscriberAccessLevel>
+		<Read>Allow</Read>
+	</SubscriberAccessLevel>
+	<FieldGroups>
+		<AxTableFieldGroup>
+			<Name>AutoReport</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoLookup</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoIdentification</Name>
+			<AutoPopulate>Yes</AutoPopulate>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoSummary</Name>
+			<Fields />
+		</AxTableFieldGroup>
+		<AxTableFieldGroup>
+			<Name>AutoBrowse</Name>
+			<Fields />
+		</AxTableFieldGroup>
+	</FieldGroups>
+	<Fields>
+		<!-- 跨 DS 绑定示例（THK 标本模式）：
+		<AxViewField xmlns="" i:type="AxViewFieldBound">
+			<Name>UserId</Name>
+			<DataField>UserId</DataField>
+			<DataSource>MainDS</DataSource>
+		</AxViewField>
+		<AxViewField xmlns="" i:type="AxViewFieldBound">
+			<Name>WorkerRecId</Name>
+			<DataField>RecId</DataField>
+			<DataSource>JoinedDS</DataSource>
+		</AxViewField>
+		-->
+	</Fields>
+	<Indexes />
+	<Mappings />
+	<Relations />
+	<StateMachines />
+	<ViewMetadata>
+		<Name>Metadata</Name>
+		<SourceCode>
+			<Methods />
+		</SourceCode>
+		<DataSources>
+			<AxQuerySimpleRootDataSource>
+				<Name>MainDS</Name>
+				<DynamicFields>Yes</DynamicFields>
+				<Table>HSO<Xxx>Table</Table>
+				<DataSources>
+					<AxQuerySimpleEmbeddedDataSource>
+						<Name>JoinedDS</Name>
+						<DynamicFields>Yes</DynamicFields>
+						<Table>HSO<Xxx>OtherTable</Table>
+						<DataSources />
+						<DerivedDataSources />
+						<Fields />
+						<Ranges />
+						<Relations>
+							<!-- 显式连接三元组（不依赖表级关系）：
+							<AxQuerySimpleDataSourceRelation>
+								<Name>QueryDataSourceRelation1</Name>
+								<Field><本DS连接字段></Field>
+								<JoinDataSource>MainDS</JoinDataSource>
+								<RelatedField><主DS对端字段></RelatedField>
+							</AxQuerySimpleDataSourceRelation>
+							-->
+						</Relations>
+					</AxQuerySimpleEmbeddedDataSource>
+				</DataSources>
+				<DerivedDataSources />
+				<Fields />
+				<Ranges />
+				<GroupBy />
+				<Having />
+				<OrderBy />
+			</AxQuerySimpleRootDataSource>
+		</DataSources>
+	</ViewMetadata>
+</AxView>

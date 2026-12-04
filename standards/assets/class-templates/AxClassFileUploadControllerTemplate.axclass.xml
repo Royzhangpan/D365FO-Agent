@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板：文件上传 Controller（SysOperationServiceController）。
+     与多线程批处理 Controller 同构，但文件上传固定同步运行（Synchronous）：
+     FileUploadTemporaryStorageResult 临时文件有时效，批处理执行时可能已过期。
+     配套：Action 菜单项 ObjectType=Class 指向本类 main。 -->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>HSO<Xxx>UploadController</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Controller for the file upload operation of <功能说明>.
+/// </summary>
+internal final class HSO<Xxx>UploadController extends SysOperationServiceController
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>new</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Initializes the controller with the service class and method.
+    /// </summary>
+    /// <param name = "_className">The service class name.</param>
+    /// <param name = "_methodName">The service method name.</param>
+    /// <param name = "_executionMode">Always Synchronous for file upload.</param>
+    protected void new(IdentifierName _className               = classStr(HSO<Xxx>UploadService),
+                       IdentifierName _methodName              = methodStr(HSO<Xxx>UploadService, process),
+                       SysOperationExecutionMode _executionMode = SysOperationExecutionMode::Synchronous)
+    {
+        super(_className, _methodName, _executionMode);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>construct</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Creates a new controller instance.
+    /// </summary>
+    /// <returns>A new HSO<Xxx>UploadController instance.</returns>
+    public static HSO<Xxx>UploadController construct()
+    {
+        return new HSO<Xxx>UploadController(
+            classStr(HSO<Xxx>UploadService),
+            methodStr(HSO<Xxx>UploadService, process),
+            SysOperationExecutionMode::Synchronous);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Entry point when invoked from a menu item.
+    /// </summary>
+    /// <param name = "_args">The Args passed from the menu item.</param>
+    public static void main(Args _args)
+    {
+        HSO<Xxx>UploadController controller = HSO<Xxx>UploadController::construct();
+
+        controller.initializeFromArgs(_args);
+        controller.parmExecutionMode(SysOperationExecutionMode::Synchronous);
+        controller.startOperation();
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>defaultCaption</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Returns the caption of the SysOperation dialog.
+    /// </summary>
+    /// <returns>The dialog caption.</returns>
+    protected ClassDescription defaultCaption()
+    {
+        return "@HSO:<FileUploadCaption>";
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>
