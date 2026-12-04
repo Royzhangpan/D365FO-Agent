@@ -1,0 +1,96 @@
+// 窗体数据源样板（AX 2009）
+// 来源：《AX 2009 企业开发指南》7.4（书页 327-338）
+// 对应条目：basic/form/form-datasource.md
+// 说明：AX 2009 版本的命名与 API；D365FO 迁移前先核对（FormDataSource 仍存在，语法不同）
+
+// ============================================================
+// 1. 数据源 init：挂 range（super 之前）、缓存 display 方法、访问控制
+// ============================================================
+public void init()
+{
+    SalesTable m_salesTable;
+    FormDataSource m_salesTable_ds = element.dataSource();
+
+    // range 必须在 super() 之前挂上
+    m_salesTable_ds.query()
+        .dataSourceTable(tablenum(SalesTable))
+        .addRange(fieldNum(SalesTable, SalesStatus))
+        .status(RangeStatus::Hidden);          // Hidden 完全隐藏；Locked 可见不可改
+
+    super();
+
+    // 表上定义的 display 方法可缓存（定义在数据源上的不可缓存）
+    m_salesTable_ds.cacheAddMethod(tablemethodstr(SalesTable, AXD_getAllLineAmount));
+
+    // 字段级访问控制：该字段所有控件一起生效
+    m_salesTable_ds.object(fieldNum(SalesTable, CurrencyCode)).allowEdit(false);
+}
+
+// ============================================================
+// 2. 过滤数据源：勾选框切换"显示全部"
+// ============================================================
+// classDeclaration
+// QueryBuildRange g_rangePosted;
+
+// 数据源 executeQuery（条件写在 super 之前才生效）
+public void executeQuery()
+{
+    if (AXD_AllOpen.checked())
+        g_rangePosted.value(SysQuery::valueUnlimited());
+    else
+        g_rangePosted.value("!" + queryValue(SalesStatus::Invoiced));  // "!" 取反
+
+    super();
+}
+
+// 勾选框 modified（改完条件必须显式重查）
+public boolean modified()
+{
+    boolean ret = super();
+    SalesTable_ds.executeQuery();
+    return ret;
+}
+
+// ============================================================
+// 3. 动态关联：同一窗体按不同入口关联不同字段
+// ============================================================
+public void init()
+{
+    super();
+
+    // 先清空，否则叠加多条关联
+    this.query().dataSourceName("AXD_LinkedTableByExt").clearDynalinks();
+    this.query().dataSourceName("AXD_LinkedTableByExt").addDynalink(
+        fieldNum(AXD_LinkedTableByExt, ItemGroupId),
+        element.args().record(),                        // 调用方当前记录
+        fieldNum(InventTable, ItemGroupId));
+}
+
+// ============================================================
+// 4. 用数据源建记录（三步：create -> write -> reread/refresh）
+// ============================================================
+static void AXD_insertToPackageTable(Args _args)
+{
+    AXD_PackageTable        m_callerRecord;
+    FormDataSource          m_callerDataSource;
+    AXD_PackageTable        m_newRecord;
+
+    if (!_args || !_args.record() || _args.record().TableId != tableNum(AXD_PackageTable))
+        throw error("请在包装表窗体中调用");
+
+    m_callerRecord     = _args.record();
+    m_callerDataSource = _args.record().dataSource();
+
+    m_callerDataSource.create(true);                    // true = 立即插入
+    m_newRecord = m_callerDataSource.cursor();
+
+    m_newRecord.Field1 = m_callerRecord.Field1;         // 从调用行复制需要的值
+    m_newRecord.Field2 = m_callerRecord.Field2;
+
+    m_callerDataSource.write();                         // 写库
+    m_callerDataSource.reread();                        // 重读当前行
+    m_callerDataSource.refresh();                       // 刷新界面缓存（否则看不到新行）
+}
+
+// 注意：DS.create() 比 table.insert() 慢一个量级；
+// 批量建记录只用表缓冲，最后再刷新窗体。

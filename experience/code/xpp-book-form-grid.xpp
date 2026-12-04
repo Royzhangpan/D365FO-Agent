@@ -1,0 +1,130 @@
+// Grid 交互样板（AX 2009）
+// 来源：《AX 2009 企业开发指南》7.5.1/7.5.2/7.5.15（书页 338-344、377-382）
+// 对应条目：basic/form/form-controls.md、basic/form/form-display-edit.md
+
+// ============================================================
+// 1. 读取多选行（按钮 MultiSelect = Yes）
+// ============================================================
+void readSelectedRows()
+{
+    CustTable m_custTable;
+
+    for (m_custTable = CustTable_ds.getFirst(true) ? CustTable_ds.getFirst(true) : CustTable;
+         m_custTable;
+         m_custTable = CustTable_ds.getNext())
+    {
+        info(m_custTable.AccountNum);
+    }
+}
+
+// 等价写法（推荐，语义更清楚）
+void readSelectedRows2()
+{
+    MultiSelectionHelper m_helper = MultiSelectionHelper::createFromCaller(element);
+    CustTable m_custTable;
+
+    m_custTable = m_helper.getFirst();
+    while (m_custTable)
+    {
+        info(m_custTable.AccountNum);
+        m_custTable = m_helper.getNext();
+    }
+}
+
+// ============================================================
+// 2. 虚拟勾选列：Map 存 RecId，edit 方法读写（不落库）
+// ============================================================
+// --- classDeclaration ---
+// Map g_marked;
+
+// --- 数据源 init ---
+public void init()
+{
+    super();
+    g_marked = new Map(Types::Int64, Types::String);   // RecId -> ItemId
+}
+
+// --- 数据源 edit 方法（拖入 Grid 生成"选择"列）---
+edit boolean AXD_editMark(boolean _set, SalesLine _salesLine, boolean _mark)
+{
+    if (_set)
+    {
+        if (!_mark)
+        {
+            if (g_marked.exists(_salesLine.RecId))
+                g_marked.remove(_salesLine.RecId);
+        }
+        else
+        {
+            g_marked.insert(_salesLine.RecId, _salesLine.ItemId);
+        }
+    }
+
+    return g_marked.exists(_salesLine.RecId);
+}
+
+// --- 按钮：遍历已勾选行 ---
+void processMarked()
+{
+    MapEnumerator   m_enum = g_marked.getEnumerator();
+    SalesLine       m_salesLine;
+
+    while (m_enum.moveNext())
+    {
+        m_salesLine = SalesLine::findRecId(m_enum.currentKey());
+        info(m_salesLine.ItemId);
+    }
+}
+
+// ============================================================
+// 3. 行颜色（数据源 displayOption）
+// ============================================================
+public void displayOption(Common _record, FormRowDisplayOption _options)
+{
+    SalesLine m_salesLine = _record;
+
+    #define.RED(255, 0, 0)              // 宏只能放字面量，颜色转换在用时做
+    #define.LIGHTGRAY(220, 220, 220)
+
+    switch (m_salesLine.SalesType)
+    {
+        case SalesType::Item :
+            _options.backColor(WinAPI::RGB2int(#RED));
+            break;
+        default :
+            _options.backColor(WinAPI::RGB2int(#LIGHTGRAY));
+            break;
+    }
+
+    // 只给指定控件上色（控件需 AutoDeclaration = Yes）
+    // _options.affectedElementsByControl(ctrl_ItemId.id(), ctrl_ItemName.id());
+
+    super(_record, _options);
+}
+
+// ============================================================
+// 4. 屏蔽列头排序（大数据量表避免误点排序导致长时间等待）
+// ============================================================
+// 字段控件方法，返回 false 即禁用排序
+public int sort()
+{
+    return -1;
+}
+
+// ============================================================
+// 5. 进度条（用 SysOperationProgress，不要用 Progress 控件）
+// ============================================================
+static void AXD_runWithProgress()
+{
+    #AviFiles
+
+    SysOperationProgress    m_progress = SysOperationProgress::newGeneral(#AviUpdate, "处理进度", 30000);
+    int                     m_i;
+
+    for (m_i = 1; m_i <= 30000; m_i++)
+    {
+        m_progress.setText(strfmt("已完成 %1%", m_i / 30000 * 100));
+        m_progress.incCount(1);
+        m_progress.update(true);       // 默认 3 秒才刷一次，需要即时刷新时调
+    }
+}

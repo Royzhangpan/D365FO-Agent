@@ -10,7 +10,7 @@ knowledge/d365fo-coding-experience/
 ├── basic/                 # 基础编码经验：怎么写一个东西（按 AOT 类别分）
 │   ├── table/             #   Table：表方法、表结构、缓存、RecId…
 │   ├── class/             #   Class：批处理/SysOperation…
-│   ├── form/              #   Form（按需增）
+│   ├── form/              #   Form：窗体方法、数据源、控件/Grid、图片、树、下拉框、向导…
 │   ├── common/            #   跨类别约定（X++ 命名等，不属单一 AOT 类别）
 │   └── …                  #   query/edt/enum 等按需增
 ├── business/              # 业务编码经验：怎么实现一个业务功能（按模块分）
@@ -74,6 +74,15 @@ knowledge/d365fo-coding-experience/
 | `basic/table/table-relations.md` | 表关联与删除（Relations / 多态与通用关联 / DeleteActions 四类型） |
 | `basic/class/sysoperation-batch.md` | SysOperation 批处理与数据清理作业（菜单项双件套惯例 / Validatable+Initializable 接口 / 契约参数基础类型+Attribute / 清理删除策略 / 元数据检索坑点） |
 | `basic/common/cross-company.md` | 跨公司（changeCompany 清缓存 / crossCompany / 虚拟公司共享规则） |
+| `basic/form/form-methods.md` | 窗体方法与全局实例（element/`_ds`/`_q`/`_qR` 隐式 API、方法清单与触发时机、编码位置分工） |
+| `basic/form/form-datasource.md` | 窗体数据源（关联与 LinkType / 动态关联 clearDynalinks / 三级访问控制 / range+RangeStatus / DS 建记录三步） |
+| `basic/form/form-controls.md` | 控件与 Grid 交互（控件选型表 / 多选取行 / Map 虚拟勾选列 / displayOption 行色 / 屏蔽排序 / 分割与模式窗体 / SysOperationProgress） |
+| `basic/form/form-display-edit.md` | Display/Edit 计算字段（不可筛选排序 / 逐行重算的性能 / cacheAddMethod / BP 抑制） |
+| `basic/form/form-images.md` | 图片存取（CompanyImage vs DocuRef / Window 控件 / ImageListAppl 预加载） |
+| `basic/form/form-tree.md` | 树形控件（SysFormTreeControl 封装 / lock-unLock / Tab 懒加载 / 拖动与改名校验） |
+| `basic/form/form-runtime.md` | 运行时窗体与控件（用代码开窗体 Object 声明法 / controlMethodOverload 命名规则 / RunBase 对话框字段 fld9999_1_lookup / 窗体对话框） |
+| `basic/form/form-lookup.md` | 下拉框四种做法（自动 / SysTableLookup 动态 / 临时表 parmTmpBuffer / 窗体下拉框；“下拉框不是校验”等三坑） |
+| `basic/form/form-wizard.md` | 向导（SysWizard 类+Tab 窗体、validate 只校当前步、幂等回退、步数控制） |
 | `basic/map/map.md` | 表映射 Map（字段映射复用 / AddressMap 范例） |
 | `basic/view/view.md` | 视图 View（四节点 / 聚合自动 Group by / 只读） |
 
@@ -83,6 +92,7 @@ knowledge/d365fo-coding-experience/
 |---|---|
 | `business/purchasing/purch-line-registration.md` | 采购订单行收货登记（InventTransWMS_Register 五步模式：行定位→维度覆盖→登记器初始化→登记行赋值→updateInvent；staging 表驱动） |
 | `business/finance/cust-auto-settlement.md` | 客户未结交易自动结算（CustVendOpenTransManager：符号定方向 / PostingProfile 一致 / SpecTrans 防重标记 / 循环内重读剩余金额 / 指定结算过账日期） |
+| `business/inventory/invent-dimension.md` | 新增/扩展库存维度（改动清单：EDT/维度表/InventDim/库存表/宏/InventDimCtrl_Frm/升级脚本；宏漏改与缓存不清等坑） |
 
 ### 项目级（projects/<模型名>/，仅对应项目上下文使用）
 
@@ -101,3 +111,10 @@ knowledge/d365fo-coding-experience/
 - `sysoperation-contract-attributes.xpp`：契约成员基础类型 + Label/HelpText Attribute 样板
 - `purch-line-registration.xpp`：采购行收货登记（InventTransWMS_Register 模式）
 - `cust-auto-settlement.xpp`：客户未结交易自动结算（CustVendOpenTransManager 模式）
+- `xpp-book-form-datasource.xpp`：窗体数据源（range/缓存/访问控制/动态关联/DS 建记录）
+- `xpp-book-form-grid.xpp`：Grid 多选取行、Map 虚拟勾选列、行颜色、屏蔽排序、SysOperationProgress
+- `xpp-book-form-images-tree.xpp`：DocuRef 图片显示、ImageListAppl 预加载、树形控件封装
+- `xpp-book-form-runtime.xpp`：代码开窗体、运行时控件重载、RunBase 对话框字段、窗体对话框
+- `xpp-book-form-lookup.xpp`：动态下拉框、临时表下拉框、Group By 去重、窗体下拉框
+- `xpp-book-form-wizard.xpp`：SysWizard 向导骨架
+- `xpp-book-invent-dim.xpp`：库存维度宏查询、findOrCreate、InventDimCtrl_Frm 挂接、清缓存

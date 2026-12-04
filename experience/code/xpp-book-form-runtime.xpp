@@ -1,0 +1,118 @@
+// 运行时窗体 / 运行时控件 / 对话框样板（AX 2009）
+// 来源：《AX 2009 企业开发指南》7.5.7-7.5.11（书页 365-379）
+// 对应条目：basic/form/form-runtime.md
+
+// ============================================================
+// 1. 用代码打开窗体并调用它的自定义方法
+// ============================================================
+static void AXD_openPackageForm(Args _args)
+{
+    Args    m_args = new Args();
+    Object  m_form;                        // 必须用 Object，FormRun 调不到自定义方法
+
+    m_args.name(formstr(AXD_PackageTable_Join_fm));
+    m_args.record(_args.record());
+
+    m_form = classFactory.formRunClass(m_args);
+    m_form.init();
+    m_form.canModifyDS(false);             // 窗体自定义方法
+    m_form.run();
+    m_form.detach();                       // 不调用会残留实例
+}
+
+// ============================================================
+// 2. 运行时加控件 + 控件方法重载（不改原窗体）
+// ============================================================
+// 窗体 init
+public void init()
+{
+    FormBuildDesign             m_design;
+    FormBuildCheckBoxControl    m_buildCheckBox;
+
+    super();
+
+    element.controlMethodOverload(true);   // 开启动态方法重载
+
+    m_design        = this.design();
+    m_buildCheckBox = m_design.addControl(FormControlType::CheckBox, "cbReadonly");
+    m_buildCheckBox.caption("只读");
+}
+
+// 动态方法命名规则：<控件名>_<被覆盖的方法名>
+public boolean cbReadonly_modified()
+{
+    boolean ret = this.controlCallingMethod();   // 先执行原方法
+    // ... 自定义逻辑
+    return ret;
+}
+
+// 把动态方法委托给独立类（窗体里不留大段逻辑），init 中：
+// element.controlMethodOverloadObject(new AXD_RuntimeMethods(element));
+
+// ============================================================
+// 3. RunBase 对话框上的运行时字段 + 动态 lookup
+// ============================================================
+class AXD_ItemJob extends RunBaseBatch
+{
+    ItemId  g_itemId;
+    DialogField g_dlgFldItemId;
+
+    protected Object dialog(DialogRunbase _dialog, boolean _forceOnClient)
+    {
+        Dialog ret = super(_dialog, _forceOnClient);
+
+        g_dlgFldItemId = new DialogField(ret, typeid(ItemId), 9999);   // 9999 = 控件编号
+        ret.addCtrlDialogField(g_dlgFldItemId.name());
+        g_dlgFldItemId.init(ret);
+        g_dlgFldItemId.value(g_itemId);
+
+        return ret;
+    }
+
+    public void dialogPostRun(DialogRunbase _dialog)
+    {
+        super(_dialog);
+        _dialog.dialogForm().formRun().controlMethodOverload(true);
+        _dialog.dialogForm().formRun().controlMethodOverloadObject(this);
+    }
+
+    // 编号 9999 的第 1 个控件的 lookup
+    public void fld9999_1_lookup()
+    {
+        SysTableLookup      m_lookup = SysTableLookup::newParameters(tablenum(InventTable), m_ctr);
+        Query               m_query  = new Query();
+        QueryBuildDataSource m_qbds  = m_query.addDataSource(tablenum(InventTable));
+
+        m_lookup.addLookupField(fieldnum(InventTable, ItemId));
+        m_lookup.addLookupField(fieldnum(InventTable, ItemName));
+        m_qbds.addRange(fieldNum(InventTable, ItemType)).value(queryValue(ItemType::Item));
+        m_lookup.parmQuery(m_query);
+        m_lookup.performFormLookup();
+    }
+
+    // 参数持久化仍走 pack/unpack + #CurrentList（RunBase 架构约定）
+}
+
+// ============================================================
+// 4. 窗体对话框：参数多到对话框装不下时
+// ============================================================
+// RunBase 侧
+public Object dialog(DialogRunbase _dialog, boolean _forceOnClient)
+{
+    return Dialog::newFormnameRunbase(formstr(AXD_PackageDialog), this);
+}
+
+// 窗体侧（Design: Frame = Dialog, HideToolbar = Yes；放 Command = OK / Cancel 按钮）
+public void init()
+{
+    Object m_caller;
+
+    super();
+
+    m_caller = element.args().caller();
+
+    if (!m_caller || !m_caller.runbase())
+        throw error("该窗体只能由作业对话框打开");
+
+    g_callFromDialog = m_caller.runbase();     // 参数通过它的 parmXxx() 回传
+}

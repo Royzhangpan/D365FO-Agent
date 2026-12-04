@@ -1,0 +1,121 @@
+// 图片与树形控件样板（AX 2009）
+// 来源：《AX 2009 企业开发指南》7.5.3/7.5.4/7.5.5（书页 348-361）
+// 对应条目：basic/form/form-images.md、basic/form/form-tree.md
+
+// ============================================================
+// 1. 用文档处理（DocuRef/DocuValue）显示图片
+// ============================================================
+// 窗体：TabPage 上放 Window 控件 wImage，ImageMode = Size to fit
+void AXD_showImage()
+{
+    DocuRef     m_docuRef;
+    DocuValue   m_docuValue;
+    Image       m_image = new Image();
+    container   m_imageContainer;
+
+    select firstonly m_docuRef
+        where m_docuRef.RefCompanyId  == InventTable.DataAreaId
+           && m_docuRef.RefTableId    == InventTable.TableId
+           && m_docuRef.RefRecId      == InventTable.RecId
+           && m_docuRef.TypeId        == g_docuTypeId;      // 文档类型不要硬编码
+
+    if (m_docuRef.RecId)
+    {
+        m_docuValue = DocuValue::find(m_docuRef.ValueRecId);
+        m_imageContainer = m_docuValue.File;
+        m_image.loadImage(m_imageContainer);
+        wImage.image(m_image.getData());
+    }
+    else
+    {
+        wImage.imageResource(0);
+    }
+}
+
+// 数据源 active() 里按当前行刷新；放在 Tab 里则用懒加载：
+// public void tabChanged()
+// {
+//     if (tpImage.isActivePage())
+//         AXD_showImage();
+// }
+
+// ============================================================
+// 2. 预加载图片 ImageListAppl（Grid 每行小图标，避免逐行读盘）
+// ============================================================
+public class AXD_ImgListAppl_ItemType extends ImageListAppl
+{
+    protected void build()
+    {
+        this.add(#ImageItem);
+        this.add(#ImageService);
+        this.add(#ImageBOM);
+    }
+}
+
+// 窗体 classDeclaration：AXD_ImgListAppl_ItemType g_imageListAppl;
+// 窗体 init：
+//     g_imageListAppl = new AXD_ImgListAppl_ItemType();
+//     ItemTypeImg.imageList(g_imageListAppl.imageList());
+
+// 数据源 display 方法：只返回索引，不读盘
+display ImageRes AXD_itemTypeImage()
+{
+    switch (this.ItemType)
+    {
+        case ItemType::Item    : return g_imageListAppl.image(#ImageItem);
+        case ItemType::Service : return g_imageListAppl.image(#ImageService);
+        default                : return g_imageListAppl.image(#ImageBOM);
+    }
+}
+
+// ============================================================
+// 3. 树形控件封装：UI 与构建逻辑分离
+// ============================================================
+public class AXD_BuildTree
+{
+    FormTreeControl g_tree;
+    AXD_TreeID      g_treeId;
+
+    public void new(FormTreeControl _formTreeControl, AXD_TreeID _treeId = "")
+    {
+        g_tree   = _formTreeControl;
+        g_treeId = _treeId;
+    }
+
+    private TreeItemIdx addNode(TreeItemIdx _parentIdx, AXD_TreeTable _treeTable)
+    {
+        return SysFormTreeControl::addTreeItem(g_tree, _parentIdx, _treeTable.RecId, 0, true);
+    }
+
+    public void buildTree()
+    {
+        AXD_TreeTable   m_parent;
+        AXD_TreeTable   m_child;
+        TreeItemIdx     m_parentIdx;
+
+        g_tree.deleteAll();
+        g_tree.lock();                         // 批量插入必须锁定重绘
+
+        while select m_parent
+            where m_parent.TreeId == g_treeId
+               && !m_parent.ParentId
+        {
+            m_parentIdx = this.addNode(0, m_parent);
+
+            while select m_child
+                where m_child.TreeId   == g_treeId
+                   && m_child.ParentId == m_parent.RecId
+            {
+                this.addNode(m_parentIdx, m_child);
+            }
+
+            SysFormTreeControl::expandTree(g_tree, m_parentIdx);
+        }
+
+        g_tree.unLock(true);                   // 解锁并一次性重绘
+    }
+}
+
+// 窗体侧：
+// init():        g_buildTree = new AXD_BuildTree(FormTreeControl);
+// tabChanged():  if (tpTree.isActivePage()) g_buildTree.buildTree();   // 懒加载

@@ -1,0 +1,68 @@
+// 库存维度扩展相关代码（AX 2009）
+// 来源：《AX 2009 企业开发指南》7.8（书页 398-410）
+// 对应条目：business/inventory/invent-dimension.md
+// 说明：新增维度是"打穿十几个对象"的改动，本文件只给出代码侧关键点
+
+// ============================================================
+// 1. 查询里带维度：用宏展开（AX 2009 的维度字段清单藏在宏里）
+// ============================================================
+// 宏定义（#InventDim / #InventDimJoin / #InventDimSelect / #InventDimGroupAll）
+// 新增维度后必须在这些宏里补齐，否则各处查询维度错位/丢失。
+
+static void AXD_sumOnhandByDim(ItemId _itemId)
+{
+    InventSum       m_inventSum;
+    InventDim       m_inventDim;
+
+    // 宏 #InventDimJoin / #InventDimSelect 展开维度字段
+    select sum(PostedQty), sum(PhysicalInvent)
+        from m_inventSum
+        where m_inventSum.ItemId == _itemId
+        join m_inventDim
+        where m_inventDim.inventDimId == m_inventSum.InventDimId;
+
+    info(strFmt("%1 / %2", m_inventSum.PostedQty, m_inventSum.PhysicalInvent));
+}
+
+// ============================================================
+// 2. 维度组合：存在即复用（组合表会膨胀，评估性能时留意）
+// ============================================================
+static InventDimId AXD_getOrCreateDim(
+    InventSiteId        _inventSiteId,
+    InventLocationId    _inventLocationId,
+    AXD_ColorId         _colorId)              // 新维度
+{
+    InventDim m_inventDim;
+
+    m_inventDim.InventSiteId        = _inventSiteId;
+    m_inventDim.InventLocationId    = _inventLocationId;
+    m_inventDim.AXD_ColorId         = _colorId;
+
+    // 找不到就新建一条 InventDim，返回其 inventDimId
+    return InventDim::findOrCreate(m_inventDim).inventDimId;
+}
+
+// ============================================================
+// 3. 窗体上的维度控件显示（InventDimCtrl_Frm 统一管理）
+// ============================================================
+// 窗体 classDeclaration：InventDimCtrl_Frm g_inventDimCtrlFrm;
+// 窗体 init：
+//    super();
+//    g_inventDimCtrlFrm = InventDimCtrl_Frm::newFromFormDim(
+//        InventDimFormSetup::find(...), element);
+//    g_inventDimCtrlFrm.parmDimParmVisibleGrid(...);   // 显示哪些维度
+//    g_inventDimCtrlFrm.formDataSource(InventTrans_ds);
+// 数据源 active() 里刷新：
+//    g_inventDimCtrlFrm.formDataSource(InventTrans_ds);
+
+// 新维度必须在 InventDimCtrl_Frm 的维度清单逻辑中注册，
+// 否则界面上永远看不到该维度控件。
+
+// ============================================================
+// 4. 改完必须清缓存（否则"代码对了、数据还是旧的"）
+// ============================================================
+static void AXD_clearDimCache()
+{
+    // InventDim 有缓存：改维度相关代码/数据后清一次
+    InventDim::clearCache();       // 名称以当前版本为准；必要时重启 AOS
+}

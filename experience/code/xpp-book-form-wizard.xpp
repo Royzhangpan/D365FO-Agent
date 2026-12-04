@@ -1,0 +1,106 @@
+// 向导骨架（AX 2009 SysWizard）
+// 来源：《AX 2009 企业开发指南》7.7（书页 391-398）
+// 对应条目：basic/form/form-wizard.md
+// 说明：框架方法名以当前环境 SysWizard 为准（不同版本略有差异），先用系统自带数据向导做对照
+
+class AXD_CreateItemWizard extends SysWizard
+{
+    ItemGroupId     g_itemGroupId;
+    ItemId          g_fromItemId;
+    int             g_count;
+    DialogField     g_fldXxx;
+
+    public void new()
+    {
+        super();
+        this.setCaption("@SYS12345");        // Label 用宏/资源，不写死中文
+    }
+
+    // ------------------------------------------------------------
+    // 入口
+    // ------------------------------------------------------------
+    static void main(Args _args)
+    {
+        AXD_CreateItemWizard m_wizard = new AXD_CreateItemWizard();
+
+        if (m_wizard.prompt())
+            m_wizard.run();
+    }
+
+    // ------------------------------------------------------------
+    // 窗体绑定：向导窗体用 Tab 分步，一个 TabPage = 一步
+    // ------------------------------------------------------------
+    public FormName formName()
+    {
+        return formstr(AXD_CreateItemWizard);
+    }
+
+    // ------------------------------------------------------------
+    // 当前步校验：返回 false 就停在本步
+    // ------------------------------------------------------------
+    public boolean validate()
+    {
+        boolean ret = super();
+
+        if (!ret)
+            return false;
+
+        switch (this.currentStep())
+        {
+            case 1 :
+                if (!g_itemGroupId)
+                {
+                    return checkFailed("请选择物料组");
+                }
+                break;
+            case 2 :
+                if (g_count <= 0)
+                {
+                    return checkFailed("数量必须大于 0");
+                }
+                break;
+        }
+
+        return true;
+    }
+
+    // ------------------------------------------------------------
+    // 导航按钮状态（上一步/下一步/完成）
+    // ------------------------------------------------------------
+    protected void setupNavigation()
+    {
+        super();
+        // 例：最后一步才允许"完成"，第一步禁用"上一步"
+        // this.enableButtons(...);
+    }
+
+    // ------------------------------------------------------------
+    // 最后一步：真正写库（事务包住，失败整体回滚）
+    // ------------------------------------------------------------
+    public void run()
+    {
+        InventTable m_inventTable;
+        int         m_i;
+
+        ttsbegin;
+
+        for (m_i = 1; m_i <= g_count; m_i++)
+        {
+            m_inventTable.clear();
+            m_inventTable.ItemId       = strfmt("%1-%2", g_fromItemId, m_i);
+            m_inventTable.ItemGroupId  = g_itemGroupId;
+            m_inventTable.insert();
+        }
+
+        ttscommit;
+
+        info(strfmt("已创建 %1 条物料", g_count));
+    }
+
+    // 参数一律 parm 方式暴露给窗体
+    public ItemGroupId parmItemGroupId(ItemGroupId _itemGroupId = g_itemGroupId)
+    {
+        g_itemGroupId = _itemGroupId;
+        return g_itemGroupId;
+    }
+}
