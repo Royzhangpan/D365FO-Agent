@@ -43,20 +43,45 @@ static InventDimId AXD_getOrCreateDim(
 }
 
 // ============================================================
-// 3. 窗体上的维度控件显示（InventDimCtrl_Frm 统一管理）
+// 3. 窗体上的维度控件显示（按标准窗体 InventOnhandItem 实证）
 // ============================================================
-// 窗体 classDeclaration：InventDimCtrl_Frm g_inventDimCtrlFrm;
-// 窗体 init：
-//    super();
-//    g_inventDimCtrlFrm = InventDimCtrl_Frm::newFromFormDim(
-//        InventDimFormSetup::find(...), element);
-//    g_inventDimCtrlFrm.parmDimParmVisibleGrid(...);   // 显示哪些维度
-//    g_inventDimCtrlFrm.formDataSource(InventTrans_ds);
-// 数据源 active() 里刷新：
-//    g_inventDimCtrlFrm.formDataSource(InventTrans_ds);
+// 派生链：InventDimCtrl_Frm -> InventDimCtrl_Frm_OnHand -> InventDimCtrl_Frm_OnhandItem
+// 基类       : static InventDimCtrl_Frm construct()                        （无参）
+// 子类       : static InventDimCtrl_Frm_OnhandItem newFromForm(FormRun _formRun)
+// 基类回调   : static IdentifierName inventDimSetupObjectMethod()          （返回"取对象方法"的名字）
+// 基类刷新   : formActiveSetup(InventDimGroupSetup _inventDimGroupSetup = null)
+//              formSetControls(boolean _lockForm, boolean _resizeGrid = false)
+//              parmDimParmVisibleGrid(...) / initDimParmVisibleGrid()
 
-// 新维度必须在 InventDimCtrl_Frm 的维度清单逻辑中注册，
-// 否则界面上永远看不到该维度控件。
+// 窗体骨架（成员声明具体子类，不是基类）
+// classDeclaration: InventDimCtrl_Frm_OnhandItem inventDimFormSetup;
+
+// 框架按 inventDimSetupObjectMethod() 约定的名字回调本方法：延迟创建
+public InventDimCtrl_Frm_OnhandItem inventDimSetupObject()
+{
+    if (!inventDimFormSetup)
+    {
+        inventDimFormSetup = InventDimCtrl_Frm_OnhandItem::newFromForm(element);
+    }
+
+    return inventDimFormSetup;
+}
+
+// 刷新收敛到一个入口（标准窗体 updateDesign(InventDimFormDesignUpdate _mode) 的形态）
+public void updateDesign(InventDimFormDesignUpdate _mode)
+{
+    inventDimFormSetup = this.inventDimSetupObject();
+
+    inventDimFormSetup.formActiveSetup();         // 按维度组决定可用维度
+    inventDimFormSetup.formSetControls(true);     // 锁窗体批量设置控件属性
+}
+
+// 数据源 active() 里触发刷新；显示哪些维度由维度组 + parmDimParmVisibleGrid 决定，
+// 不要写死在控件属性上。
+//
+// 新增维度需在【所用子类】的维度清单里注册（注册点在子类，不在基类）。
+
+
 
 // ============================================================
 // 4. 改完必须清缓存（否则"代码对了、数据还是旧的"）

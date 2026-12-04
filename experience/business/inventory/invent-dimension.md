@@ -25,13 +25,25 @@
 | 窗体 | 用 `InventDimCtrl_Frm` 管理的维度控件组（见下节） |
 | 数据 | 存量数据升级脚本（新字段默认值）、维度组合表回填 |
 
-## 维度在窗体上的显示（书 7.8.2）
+## 维度在窗体上的显示（书 7.8.2；已按 D365FO 标准窗体实证校正）
 
-AX 2009 的库存维度控件不是一个个独立控件，而是由 `InventDimCtrl_Frm` 类统一管理"显示哪些维度、哪些可编辑、哪些必填"：
+库存维度控件不是一个个独立控件，而是由 `InventDimCtrl_Frm` 及其**按场景派生的子类**统一管理"显示哪些维度、哪些可编辑、哪些必填"。
 
-- 窗体上放库存维度控件组（`InventDim` 组合控件），`init()` 里构造 `InventDimCtrl_Frm` 并把它挂到控件；
-- 新维度要在该类的维度清单逻辑里注册，否则界面上永远看不到；
-- 显示/必填规则来自"库存维度组"（`InventDimGroup`）与窗体设置，**不要写死在控件属性里**——否则改配置还得改代码。
+已用环境中的标准窗体 `InventOnhandItem`（ApplicationSuite）核对实际形态（2026-12-04）：
+
+| 环节 | 实际做法 |
+|---|---|
+| 成员变量 | 声明**具体子类**：`InventDimCtrl_Frm_OnhandItem inventDimFormSetup;` |
+| 创建 | 子类静态构造 `InventDimCtrl_Frm_OnhandItem::newFromForm(FormRun _formRun)`；基类只有无参 `construct()` |
+| 回调 | 框架**不直接读成员变量**，而是按基类 `InventDimCtrl_Frm::inventDimSetupObjectMethod()`（返回 `IdentifierName`）约定的名字，回调窗体上的 `inventDimSetupObject()` |
+| 刷新 | 窗体把刷新收敛成 `updateDesign(InventDimFormDesignUpdate _mode)`，内部调 `formActiveSetup(InventDimGroupSetup)` / `formSetControls(lockForm, resizeGrid)` |
+| 可见性 | 由 `parmDimParmVisibleGrid(...)` / `initDimParmVisibleGrid()` + 维度组 `InventDimGroupSetup` 决定，**不要写死在控件属性里** |
+| 选子类 | 派生链 `InventDimCtrl_Frm` → `InventDimCtrl_Frm_OnHand` → `InventDimCtrl_Frm_OnhandItem`；选哪个子类就是选"本场景默认显示/必填哪些维度" |
+
+要点：
+- **新维度要在所用子类的维度清单里注册**，否则界面永远看不到——注册点是"子类"而不是基类。
+- 书里写的 `newFromFormDim(...)` 在 D365FO 中**不存在**，按 `newFromForm(...)` 写。
+- 同族子类非常多（`InventDimCtrl_Frm_Mov_*`、`_WHS*`、`_Lookup`、`_OnHand*` 等），做新窗体时优先找语义最近的现成子类继承，而不是从基类硬写。
 
 ## 维度查找/校验（书 7.8.3）
 
