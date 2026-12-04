@@ -3,20 +3,32 @@
 > **隔离声明**：本目录是个人编码经验的参考知识库，与 `skills/d365fo-dev-standards` 开发体系完全隔离。
 > 经验条目不是规范、不进标准包、不参与 Export/Init 分发。
 
-## 目录分级（两级）
+## 目录结构（基础/业务双轨分类，2026-12-04 重构）
 
 ```
 knowledge/d365fo-coding-experience/
-├── general/            # 通用经验：跨项目适用（未指定级别时默认放这里）
-├── projects/           # 项目级经验：仅在对应项目上下文参考
-│   └── HSO/            # 按模型名建子目录
-├── code/               # 代码示例（一例一文件，两级条目共用）
-└── scripts/            # 导出/安装脚本
+├── basic/                 # 基础编码经验：怎么写一个东西（按 AOT 类别分）
+│   ├── table/             #   Table：表方法、表结构、缓存、RecId…
+│   ├── class/             #   Class：批处理/SysOperation…
+│   ├── form/              #   Form（按需增）
+│   ├── common/            #   跨类别约定（X++ 命名等，不属单一 AOT 类别）
+│   └── …                  #   query/edt/enum 等按需增
+├── business/              # 业务编码经验：怎么实现一个业务功能（按模块分）
+│   ├── sales/  purchasing/  inventory/  finance/  production/   # 按需增
+├── projects/              # 项目级经验：仅在对应项目上下文参考，内部同样按 basic/business 归档
+│   └── <模型名>/
+├── code/                  # 代码示例（一例一文件，各级条目共用）
+└── scripts/               # 导出/安装脚本
 ```
 
-- **入级判断**：条目由用户指定级别；用户未指定时归入 `general/`。
-- **项目级判定**：依赖特定项目现状/惯例（如菜单挂接位置、项目菜单命名）或项目内验证过的做法 → `projects/<模型>/`。
-- **使用边界**：项目级条目只在当前项目代码库中参考，跨项目时视同不存在；`general/` 条目任何 D365FO 项目均可参考。
+**检索路由（Agent 查经验时按此定位）**：
+1. 先判轨——"怎么写一个表/类/窗体/批处理"→ `basic/`；"怎么实现建销售订单/过账装箱单"→ `business/`
+2. 再判类——basic 按 AOT 类别（table/class/form/…，跨类别的约定在 `common/`）；business 按模块（sales/purchasing/inventory/finance/production/…）
+3. 最后读对应 `<topic>.md`；需要代码再按文件名指针读 `code/`
+
+- **入类判断**：条目由用户指定（基础/业务 + 类别/模块）；用户未指定时 Agent 按上述路由规则归位并向用户确认。
+- **项目级判定**：依赖特定项目现状/惯例（如菜单挂接位置、项目菜单命名）或项目内验证过的做法 → `projects/<模型名>/`（内部同样按 basic/business 归档）。
+- **使用边界**：项目级条目只在当前项目代码库中参考，跨项目时视同不存在；`basic/` 与 `business/` 顶层条目任何 D365FO 项目均可参考。
 
 ## 使用规则（Agent 必读）
 
@@ -49,16 +61,22 @@ knowledge/d365fo-coding-experience/
 
 ## 主题文件索引
 
-### 通用（general/）
+### 基础（basic/）
 
 | 文件 | 主题 |
 |---|---|
-| `general/table-methods.md` | 常用表方法（用户口述：find / exist / 外键表名方法 / InitFrom / 标准方法职责分工） |
-| `general/xpp-conventions.md` | X++ 编码约定（参数下划线前缀等） |
-| `general/book-ax2009-tables.md` | 《AX 2009 企业开发指南》第 3 章表经验摘录（13 节：同步/属性/缓存/表变量/字段组/RecId/跨公司/索引/表方法/关联/临时表/Map/视图；AX2009 版本差异已标注） |
-| `general/sysoperation-batch.md` | SysOperation 批处理与数据清理作业（菜单项双件套惯例 / Validatable+Initializable 接口 / 契约参数基础类型+Attribute / 清理删除策略 / 元数据检索坑点） |
+| `basic/table/table-methods.md` | 常用表方法（用户口述：find / exist / 外键表名方法 / InitFrom / 标准方法职责分工） |
+| `basic/table/book-ax2009-tables.md` | 《AX 2009 企业开发指南》第 3 章表经验摘录（13 节：同步/属性/缓存/表变量/字段组/RecId/跨公司/索引/表方法/关联/临时表/Map/视图；AX2009 版本差异已标注） |
+| `basic/class/sysoperation-batch.md` | SysOperation 批处理与数据清理作业（菜单项双件套惯例 / Validatable+Initializable 接口 / 契约参数基础类型+Attribute / 清理删除策略 / 元数据检索坑点） |
+| `basic/common/xpp-conventions.md` | X++ 编码约定（参数下划线前缀等） |
 
-### 项目级（projects/，仅对应项目上下文使用）
+### 业务（business/）
+
+| 文件 | 主题 |
+|---|---|
+| （暂无——建销售订单/过账装箱单等实现类经验将来落这里） | |
+
+### 项目级（projects/<模型名>/，仅对应项目上下文使用）
 
 | 文件 | 主题 |
 |---|---|
