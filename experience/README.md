@@ -79,7 +79,7 @@ knowledge/d365fo-coding-experience/
 | `basic/form/form-controls.md` | 控件与 Grid 交互（控件选型表 / 多选取行 / Map 虚拟勾选列 / displayOption 行色 / 屏蔽排序 / 分割与模式窗体 / SysOperationProgress） |
 | `basic/form/form-display-edit.md` | Display/Edit 计算字段（不可筛选排序 / 逐行重算的性能 / cacheAddMethod / BP 抑制） |
 | `basic/form/form-images.md` | 图片存取（CompanyImage vs DocuRef / Window 控件 / ImageListAppl 预加载） |
-| `basic/form/form-tree.md` | 树形控件（SysFormTreeControl 封装 / lock-unLock / Tab 懒加载 / 拖动与改名校验） |
+| `basic/form/form-tree.md` | 树形控件（按标准窗体 BOMDesigner/BOMTree 实证：expanding 懒加载 + selectionChanged 用 FormTreeItem / addTreeItem 真实签名与 `_children` 占位 / 拖放三落点模型 / 全量构建的 lock-unLock） |
 | `basic/form/form-runtime.md` | 运行时窗体与控件（用代码开窗体 Object 声明法 / controlMethodOverload 命名规则 / RunBase 对话框字段 fld9999_1_lookup / 窗体对话框） |
 | `basic/form/form-lookup.md` | 下拉框四种做法（自动 / SysTableLookup 动态 / 临时表 parmTmpBuffer / 窗体下拉框；“下拉框不是校验”等三坑） |
 | `basic/form/form-wizard.md` | 向导（SysWizard 类+Tab 窗体、validate 只校当前步、幂等回退、步数控制） |

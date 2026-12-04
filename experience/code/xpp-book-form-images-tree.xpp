@@ -1,5 +1,6 @@
-// 图片与树形控件样板（AX 2009）
+// 图片与树形控件样板
 // 来源：《AX 2009 企业开发指南》7.5.3/7.5.4/7.5.5（书页 348-361）
+// 校正：第 3 节（树控件）已按 D365FO 标准窗体 BOMDesigner + SysFormTreeControl 元数据实证
 // 对应条目：basic/form/form-images.md、basic/form/form-tree.md
 
 // ============================================================
@@ -69,8 +70,15 @@ display ImageRes AXD_itemTypeImage()
 }
 
 // ============================================================
-// 3. 树形控件封装：UI 与构建逻辑分离
+// 3. 树形控件：UI 与构建逻辑分离（对照标准窗体 BOMDesigner 的 BOMTree）
 // ============================================================
+// 实证（ApplicationSuite）：
+//   控件 BOMTree 类型 = Tree（X++ 类型名 FormTreeControl）
+//   控件方法只挂两个：expanding / selectionChanged，其余逻辑全在 BOMDesignerCtrl 类
+//   建根 insertTopNode() → 展开 expandNode(idx) → buildOneNode(_parentNodeId,_bomId,_itemId,_configId,_recursive=false)
+//   节点文本 nodeTxt()/nodeImage()，数据先落临时表 TmpBOMRouteTree，文本由 formatTxt() 拼
+
+// --- 3.1 全量构建（数据量小、层级固定时用） ------------------
 public class AXD_BuildTree
 {
     FormTreeControl g_tree;
@@ -82,9 +90,18 @@ public class AXD_BuildTree
         g_treeId = _treeId;
     }
 
-    private TreeItemIdx addNode(TreeItemIdx _parentIdx, AXD_TreeTable _treeTable)
+    private TreeItemIdx addNode(TreeItemIdx _parentIdx, AXD_TreeTable _treeTable, boolean _hasChildren)
     {
-        return SysFormTreeControl::addTreeItem(g_tree, _parentIdx, _treeTable.RecId, 0, true);
+        // 真实签名（ApplicationPlatform.SysFormTreeControl 元数据）：
+        //   addTreeItem(_formTreeControl, _name, _parentIdx, _data, _imageRes, _children, _stateImage, _formTreeAdd, _selectionMap)
+        // 注意第 2 个参数是节点文本 _name —— 书里的 addTreeItem(g_tree, _parentIdx, _recid, 0, true) 参数错位
+        return SysFormTreeControl::addTreeItem(
+            g_tree,
+            _treeTable.TreeName,                   // _name：节点显示文本
+            _parentIdx,
+            _treeTable.RecId,                      // _data：节点值存 RecId
+            0,                                     // _imageRes
+            _hasChildren);                         // _children：决定是否显示 "+"
     }
 
     public void buildTree()
@@ -92,30 +109,85 @@ public class AXD_BuildTree
         AXD_TreeTable   m_parent;
         AXD_TreeTable   m_child;
         TreeItemIdx     m_parentIdx;
+        boolean         m_hasChildren;
 
         g_tree.deleteAll();
-        g_tree.lock();                         // 批量插入必须锁定重绘
+        g_tree.lock();                             // 批量插入必须锁定重绘
 
         while select m_parent
             where m_parent.TreeId == g_treeId
                && !m_parent.ParentId
         {
-            m_parentIdx = this.addNode(0, m_parent);
+            m_hasChildren = this.hasChildren(m_parent.RecId);
+            m_parentIdx   = this.addNode(0, m_parent, m_hasChildren);
 
-            while select m_child
-                where m_child.TreeId   == g_treeId
-                   && m_child.ParentId == m_parent.RecId
+            if (m_hasChildren)
             {
-                this.addNode(m_parentIdx, m_child);
-            }
+                while select m_child
+                    where m_child.TreeId   == g_treeId
+                       && m_child.ParentId == m_parent.RecId
+                {
+                    // 子节点是否还有下级，同样要算准，否则 "+" 显示不对
+                    this.addNode(m_parentIdx, m_child, this.hasChildren(m_child.RecId));
+                }
 
-            SysFormTreeControl::expandTree(g_tree, m_parentIdx);
+                SysFormTreeControl::expandTree(g_tree, m_parentIdx);
+            }
         }
 
-        g_tree.unLock(true);                   // 解锁并一次性重绘
+        g_tree.unLock(true);                       // 解锁并一次性重绘
+    }
+
+    private boolean hasChildren(RecId _parentId)
+    {
+        AXD_TreeTable m_child;
+
+        select firstonly RecId from m_child
+            where m_child.TreeId   == g_treeId
+               && m_child.ParentId == _parentId;
+
+        return m_child.RecId != 0;
     }
 }
 
 // 窗体侧：
 // init():        g_buildTree = new AXD_BuildTree(FormTreeControl);
-// tabChanged():  if (tpTree.isActivePage()) g_buildTree.buildTree();   // 懒加载
+// tabChanged():  if (tpTree.isActivePage()) g_buildTree.buildTree();   // 分批构建
+
+// --- 3.2 懒加载（BOMDesigner 的做法，数据量大时用这个） -------
+// 窗体 classDeclaration: AXD_TreeBuilder treeBuilder;   // 逻辑类；窗体只做转发
+//
+// 控件 BOMTree 的方法（Tree 控件的两个标准事件）：
+public boolean expanding(int _idx, FormTreeExpand _action, anytype _data)
+{
+    boolean ret = super(_idx, _action, _data);
+
+    // 只在"正在展开"且该节点尚未填充时建子节点；否则折叠再展开会重复插节点
+    // 枚举成员名以 VS 自动补全为准（FormTreeExpand）
+    if (_action == FormTreeExpand::Expand && !treeBuilder.isPopulated(_idx))
+    {
+        treeBuilder.populateChildren(_idx, _data);
+    }
+
+    return ret;
+}
+
+public void selectionChanged(FormTreeItem _oldItem, FormTreeItem _newItem, FormTreeSelect _how)
+{
+    super(_oldItem, _newItem, _how);
+
+    // 参数是 FormTreeItem 对象，不是索引：取数据用 data()，取索引用 idx()
+    if (_newItem)
+    {
+        treeBuilder.selectNode(_newItem.idx(), _newItem.data());
+    }
+}
+
+// --- 3.3 拖放落点（BOMDesignerCtrl 的三成员模型） -------------
+// 类里维护三个落点：
+//   ItemIdx curDropNode            悬停到的节点
+//   ItemIdx curParentNodeIdx       将成为的父节点
+//   ItemIdx curNodeIdxToInsertAfter 同级插入位置（排在谁后面）
+// 与 BOMDesignerCtrl 对应的方法：
+//   canMoveNode(int _moveNode, int _dropNode)             // 落点校验（含"不能拖到自己子孙下"）
+//   insertBOM(_bom, _nodeIdx, _parentNodeIdx, _nodeIdxToInsertAfter, _doSelectNode = true)
