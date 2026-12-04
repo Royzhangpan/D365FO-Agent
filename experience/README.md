@@ -77,6 +77,7 @@ knowledge/d365fo-coding-experience/
 | `basic/form/form-methods.md` | 窗体方法与全局实例（element/`_ds`/`_q`/`_qR` 隐式 API、方法清单与触发时机、编码位置分工） |
 | `basic/form/form-datasource.md` | 窗体数据源（关联与 LinkType / 动态关联 clearDynalinks / 三级访问控制 / range+RangeStatus / DS 建记录三步） |
 | `basic/form/form-controls.md` | 控件与 Grid 交互（控件选型表 / 多选取行 / Map 虚拟勾选列 / displayOption 行色 / 屏蔽排序 / 分割与模式窗体 / SysOperationProgress） |
+| `basic/form/form-dimension-control.md` | 财务维度控件三形态（①内置 SegmentedEntry 只选科目 ②SegmentedEntry+ComboBox 科目配 AccountType ③自定义控件 DimensionEntryControlLine 绑 DimensionEntryControl 只管维度；字段都是 Int64 组合 RecId；LedgerJournalTrans 无 AccountNum 物理字段） |
 | `basic/form/form-display-edit.md` | Display/Edit 计算字段（不可筛选排序 / 逐行重算的性能 / cacheAddMethod / BP 抑制） |
 | `basic/form/form-images.md` | 图片存取（CompanyImage vs DocuRef / Window 控件 / ImageListAppl 预加载） |
 | `basic/form/form-tree.md` | 树形控件（按标准窗体 BOMDesigner/BOMTree 实证：expanding 懒加载 + selectionChanged 用 FormTreeItem / addTreeItem 真实签名与 `_children` 占位 / 拖放三落点模型 / 全量构建的 lock-unLock） |
@@ -92,7 +93,6 @@ knowledge/d365fo-coding-experience/
 |---|---|
 | `business/purchasing/purch-line-registration.md` | 采购订单行收货登记（InventTransWMS_Register 五步模式：行定位→维度覆盖→登记器初始化→登记行赋值→updateInvent；staging 表驱动） |
 | `business/finance/cust-auto-settlement.md` | 客户未结交易自动结算（CustVendOpenTransManager：符号定方向 / PostingProfile 一致 / SpecTrans 防重标记 / 循环内重读剩余金额 / 指定结算过账日期） |
-| `business/finance/financial-dimension-control.md` | 财务维度控件三形态（①内置 SegmentedEntry 只选科目 ②SegmentedEntry+ComboBox 科目配 AccountType ③自定义控件 DimensionEntryControlLine 绑 DimensionEntryControl 只管维度；字段都是 Int64 组合 RecId；LedgerJournalTrans 无 AccountNum 物理字段） |
 | `business/inventory/invent-dimension.md` | 新增/扩展库存维度（改动清单：EDT/维度表/InventDim/库存表/宏/InventDimCtrl_Frm/升级脚本；宏漏改与缓存不清等坑） |
 
 ### 项目级（projects/<模型名>/，仅对应项目上下文使用）
