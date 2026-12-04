@@ -81,7 +81,7 @@ knowledge/d365fo-coding-experience/
 
 | 文件 | 主题 |
 |---|---|
-| （暂无——建销售订单/过账装箱单等实现类经验将来落这里） | |
+| `business/purchasing/purch-line-registration.md` | 采购订单行收货登记（InventTransWMS_Register 五步模式：行定位→维度覆盖→登记器初始化→登记行赋值→updateInvent；staging 表驱动） |
 
 ### 项目级（projects/<模型名>/，仅对应项目上下文使用）
 
@@ -98,3 +98,4 @@ knowledge/d365fo-coding-experience/
 - `xpp-book-table-methods.xpp`：覆盖系统表方法 + 书本版 find/exist
 - `xpp-book-temporary.xpp`：setTmp / doInsert / TTS / 传址
 - `sysoperation-contract-attributes.xpp`：契约成员基础类型 + Label/HelpText Attribute 样板
+- `purch-line-registration.xpp`：采购行收货登记（InventTransWMS_Register 模式）

@@ -1,0 +1,38 @@
+// 采购订单行收货登记（WMS 登记）示例 —— 用户口述，2026-12-04
+// 原文照录（含 purchidRg/purchIdRg 大小写差异，待用户确认是否笔误）
+private void publicLineRegistration(RMSPurchaseOrderReceiveStaging_AAA _staging)
+{
+    PurchLine pLine;
+    TmpInventTransWMS tmpITWMS;
+    InventTransWMS_Register itr;
+    InventMovement movement;
+    InventDim       inventDim;
+    InventTransWMS_Register inventTransWMS_Register;
+    InventTrans     inventTrans;
+    ;
+    pLine = PurchLine::findInventTransId(_staging.LotId);
+    inventTrans = InventTrans::findTransId(pLine.InventTransId);
+    if (purchidRg.value())
+    {
+        purchIdRg.value(purchidRg.value() + ',' + pLine.PurchId);
+    }
+    else
+    {
+        purchIdRg.value(pLine.PurchId);
+        purchId = pLine.PurchId;
+    }
+
+    inventDim = pLine.inventDim();
+    inventDim.InventSiteId      = _staging.InventSiteId;
+    inventDim.InventLocationId  = _staging.InventLocationId;
+    inventDim.wMSLocationId     = _staging.Warehouse;
+
+    tmpITWMS.clear();
+    inventTransWMS_Register = InventTransWMS_Register::newStandard(tmpITWMS);
+    inventTransWMS_Register.initFromInventTransInventTransOrigin(tmpITWMS, inventTrans, InventTransOrigin::find(inventTrans.InventTransOrigin));
+    tmpITWMS.InventQty = _staging.Quantity;
+    tmpITWMS.InventDimId = InventDim::findOrCreate(inventDim).inventDimId;
+
+    inventTransWMS_Register.writeTmpInventTransWMS(tmpITWMS, inventTrans, inventDim);
+    inventTransWMS_Register.updateInvent(pLine);
+}
