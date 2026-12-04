@@ -1,0 +1,122 @@
+// ============================================================
+// 财务维度控件（SegmentedEntry）三种形态 —— 代码骨架
+// 实证来源：ApplicationSuite 窗体元数据 + XREF 类方法清单（2026-12-04）
+// 说明：方法名均已核实；参数顺序/可选参数以 VS 代码补全为准，
+//       凡未取到实例的地方已在注释中标明"未实证"。
+// ============================================================
+
+// ------------------------------------------------------------
+// 1. 三种形态在设计器里的差别（不是换控件类型，是换绑定与 controller）
+// ------------------------------------------------------------
+// ① 只选会计科目（参数/设置表）
+//    控件类型 : SegmentedEntry
+//    数据源字段: LedgerDimension       （Int64，EDT LedgerDimensionAccount）
+//    Controller: LedgerDimensionEntryController
+//    参考      : HSOBONInterfaceMappingTable.HSOBONInterfaceMappingTable_LedgerDimension
+//               （HSO 模型元数据为 stub，同形态可读实例：CustParameters.CreditCardPosting_CreditCardPostingAccount）
+//
+// ② 科目 + 其他维度，带账户类型切换（日记账）
+//    控件类型 : SegmentedEntry + ComboBox（成对）
+//    数据源字段: LedgerDimension + AccountType（枚举 LedgerJournalACType）
+//    Controller: LedgerDimensionEntryController
+//    参考      : LedgerJournalTransDaily.LedgerJournalTrans_AccountNum
+//                + LedgerJournalTransDaily.LedgerJournalTrans_AccountType
+//
+// ③ 只有财务维度（不含科目）
+//    控件类型 : SegmentedEntry（按 controller 类族推断，未取到窗体实例）
+//    数据源字段: DefaultDimension      （Int64，EDT DimensionDefault）
+//    Controller: DimensionEntryController（newForExtendedDataTypeName('DimensionDefault')）
+//    参考      : SalesTable 财务维度 Tab（TabFinancialDimensionLine 在窗体扩展里，本体元数据查不到）
+//              表字段 SalesTable.DefaultDimension = Int64 已确认
+//
+// 共同点：三个字段存的都是【维度组合 RecId】(Int64)，不是文本。
+//         注意 LedgerJournalTrans 没有 AccountNum 物理字段 ——
+//         控件名 LedgerJournalTrans_AccountNum 只是"数据源名_字段名"的历史命名。
+//         控件命名规律：<数据源名>_<字段名>
+
+// ------------------------------------------------------------
+// 2. SegmentedEntry 上真正挂的三个方法（签名已实证）
+// ------------------------------------------------------------
+
+// 自定义查找：科目/维度值的选择列表
+public void lookup()
+{
+    super();
+
+    // ①/②形态：按当前 AccountType 决定查科目表还是客户/供应商/银行表
+    // 具体查询逻辑按业务写；③形态一般不需要覆盖 lookup（走维度值默认列表）
+}
+
+// 某一段（某个维度）改值后的联动：改完科目重算维度、清空下级段
+public void onSegmentChanged(DimensionControlSegment _segment)
+{
+    super(_segment);
+
+    // 典型用法：拿到 _segment 判断是哪个维度段，再决定是否重取默认维度
+    // 注意：这里改的是"控件上的值"，落盘要等数据源 write/update
+}
+
+// 按账户类型决定是否走自定义 lookup（②形态标配）
+public boolean checkUseCustomLookup(int _accountTypeEnumValue, int _secondaryAccountTypeEnumValue)
+{
+    boolean ret = super(_accountTypeEnumValue, _secondaryAccountTypeEnumValue);
+
+    // 例：只有账户类型为 Ledger 时才用自定义科目查找
+    if (_accountTypeEnumValue == LedgerJournalACType::Ledger)
+    {
+        ret = true;
+    }
+
+    return ret;
+}
+
+// ------------------------------------------------------------
+// 3. ②形态：AccountType 下拉切换后驱动维度控件重算
+//    （对应 LedgerJournalTransDaily 的 LedgerJournalTrans_AccountType.modified）
+// ------------------------------------------------------------
+public boolean modified()
+{
+    boolean ret = super();
+
+    if (ret)
+    {
+        // 账户类型变了，科目控件的"段数量/可编辑性/主科目是否锁定"都要跟着变
+        // SegmentedEntryControl 提供：
+        //   parmAccountTypeEnumName / parmAccountTypeEnumValue
+        //   parmSecondaryAccountTypeEnumName / parmSecondaryAccountTypeEnumValue
+        //   getStateOnAccountTypeChanged()
+        //   parmIncludeFinancialAccounts(...) / parmIsSingleSegment(...)
+        //   parmLockMainAccountSegment(...) / parmValidateBlockedForManualEntry(...)
+        //
+        // 落地方式：取到科目控件 -> 设置新的账户类型枚举值 -> 让控件按新状态重建段
+    }
+
+    return ret;
+}
+
+// ------------------------------------------------------------
+// 4. ③形态：在 dialog / 代码里动态生成维度控件
+//    DimensionEntryControl 是"维度控件构建器"，不是窗体控件类型
+//    方法名已实证：createControls / parmDimensionValueSetId / parmDisplayedDimensionSet
+//                  parmEditableDimensionSet / setDimensionValue / getAttributeValueSet
+//                  setDatasourceFields / run
+// ------------------------------------------------------------
+// 伪代码（参数顺序以 VS 提示为准，此处未取到调用实例）：
+//
+//   DimensionEntryControl dimControl = DimensionEntryControl::newParameters(...);
+//   dimControl.parmDimensionValueSetId(...);      // 用哪套维度组合（值集）
+//   dimControl.parmDisplayedDimensionSet(...);    // 显示哪些维度
+//   dimControl.parmEditableDimensionSet(...);     // 哪些维度可编辑
+//   dimControl.createControls(dialog);            // 在 dialog 里建出控件
+//   dimControl.setDatasourceFields(...);          // 绑到数据源字段
+//
+// 取/存值：
+//   dimControl.setDimensionValue(...)             // 写入
+//   dimControl.getAttributeValueSet()             // 读出（维度值集合）
+
+// ------------------------------------------------------------
+// 5. ①形态：参数窗体的标准初始化入口
+// ------------------------------------------------------------
+// CustParameters 里实证存在方法 initSegmentedEntryControls()。
+// 参数表（*Parameters）窗体新增科目/维度控件时，初始化统一放在这个方法里，
+// 不要散落在 init() 中，便于集中维护 controller 与段配置。

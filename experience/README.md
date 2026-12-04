@@ -92,6 +92,7 @@ knowledge/d365fo-coding-experience/
 |---|---|
 | `business/purchasing/purch-line-registration.md` | 采购订单行收货登记（InventTransWMS_Register 五步模式：行定位→维度覆盖→登记器初始化→登记行赋值→updateInvent；staging 表驱动） |
 | `business/finance/cust-auto-settlement.md` | 客户未结交易自动结算（CustVendOpenTransManager：符号定方向 / PostingProfile 一致 / SpecTrans 防重标记 / 循环内重读剩余金额 / 指定结算过账日期） |
+| `business/finance/financial-dimension-control.md` | 财务维度控件三形态（统一 SegmentedEntry + 换绑定与 controller：只选科目 / 科目+维度配 AccountType / 纯维度；字段都是 Int64 组合 RecId；LedgerJournalTrans 无 AccountNum 物理字段） |
 | `business/inventory/invent-dimension.md` | 新增/扩展库存维度（改动清单：EDT/维度表/InventDim/库存表/宏/InventDimCtrl_Frm/升级脚本；宏漏改与缓存不清等坑） |
 
 ### 项目级（projects/<模型名>/，仅对应项目上下文使用）
