@@ -78,11 +78,11 @@ if (-not $Prefix) {
 if (-not $Profile) {
     Write-Host ''
     Write-Host 'Use HSO default code standards?'
-    Write-Host '  Y = HSO profile : full FTECH03 + HSO project overrides'
-    Write-Host '                    (IgnoreEDTRelation convention, BON integration patterns,'
+    Write-Host '  Y = HSO profile : full FTECH03 + HSO company-level overrides'
+    Write-Host '                    (IgnoreEDTRelation convention,'
     Write-Host '                     THK_BBG specimen references, label pair en-US/zh-Hant)'
     Write-Host '  N = Minimal     : generic FTECH03 rules only, skip rules marked'
-    Write-Host '                    "HSO project overrides"'
+    Write-Host '                    "HSO overrides"'
     do { $answer = Read-Host 'Y/N' } while ($answer -notmatch '^[YNyn]$')
     $Profile = if ($answer -match '^[Yy]$') { 'HSO' } else { 'Minimal' }
 }
@@ -102,8 +102,8 @@ $section = @'
 - **对象前缀**: {1}
 - **代码规范档位**: {2}
 - **初始化时间**: {3}
-- 档位含义：HSO = 完整规范 + 全部"HSO 项目覆盖项"（fields-and-edt.md 的 IgnoreEDTRelation 惯例、BON 集成模式、THK_BBG 标本引用、标签 en-US/zh-Hant 成对）；
-  Minimal = 仅通用 FTECH03 规范，跳过所有标注"HSO 项目覆盖项"的规则；模板仍按 assets/ 选用，但示例中的 HSO/THK 标本引用只作参考。
+- 档位含义：HSO = 完整规范 + 全部"HSO 档位覆盖项"（fields-and-edt.md 的 IgnoreEDTRelation 惯例、THK_BBG 标本引用、标签 en-US/zh-Hant 成对）；HSO 是公司简称，档位为公司级规范，不含任何单一项目的框架细节。
+  Minimal = 仅通用 FTECH03 规范，跳过所有标注"HSO 档位覆盖项"的规则；模板仍按 assets/ 选用，但示例中的 HSO/THK 标本引用只作参考。
 '@ -f $Model, $Prefix, $Profile, $now
 
 # insert immediately BEFORE the first H1 heading (always outside YAML frontmatter);

@@ -16,7 +16,7 @@ knowledge/d365fo-coding-experience/
 ├── business/              # 业务编码经验：怎么实现一个业务功能（按模块分）
 │   ├── sales/  purchasing/  inventory/  finance/  production/   # 按需增
 ├── projects/              # 项目级经验：仅在对应项目上下文参考，内部同样按 basic/business 归档
-│   └── <模型名>/
+│   └── <项目名>/           #   如 Bluebell（项目名，不是模型名/公司前缀）
 ├── code/                  # 代码示例（一例一文件，各级条目共用）
 └── scripts/               # 导出/安装脚本
 ```
@@ -27,7 +27,7 @@ knowledge/d365fo-coding-experience/
 3. 最后读对应 `<topic>.md`；需要代码再按文件名指针读 `code/`
 
 - **入类判断**：条目由用户指定（基础/业务 + 类别/模块）；用户未指定时 Agent 按上述路由规则归位并向用户确认。
-- **项目级判定**：依赖特定项目现状/惯例（如菜单挂接位置、项目菜单命名）或项目内验证过的做法 → `projects/<模型名>/`（内部同样按 basic/business 归档）。
+- **项目级判定**：依赖特定项目现状/惯例（如项目框架类族、菜单挂接位置、项目菜单命名）或项目内验证过的做法 → `projects/<项目名>/`（内部同样按 basic/business 归档）。**按项目名归档，不用模型名或公司前缀**（例：当前项目 Bluebell → `projects/Bluebell/`；HSO 是公司简称与对象前缀，不是项目）。
 - **使用边界**：项目级条目只在当前项目代码库中参考，跨项目时视同不存在；`basic/` 与 `business/` 顶层条目任何 D365FO 项目均可参考。
 
 ## 使用规则（Agent 必读）
@@ -98,11 +98,11 @@ knowledge/d365fo-coding-experience/
 | `business/finance/cust-auto-settlement.md` | 客户未结交易自动结算（CustVendOpenTransManager：符号定方向 / PostingProfile 一致 / SpecTrans 防重标记 / 循环内重读剩余金额 / 指定结算过账日期） |
 
 
-### 项目级（projects/<模型名>/，仅对应项目上下文使用）
+### 项目级（projects/<项目名>/，仅对应项目上下文使用）
 
 | 文件 | 主题 |
 |---|---|
-| （暂无） | |
+| `projects/Bluebell/basic/bon-integration-interface.md` | BON 集成接口类型四类元素（契约/Staging 表/服务类挂 `HSOBONIntegrationAttribute`/入口类注册）与配套枚举、EDT、查询视图、菜单权限惯例；5 个已实现类型可作蓝本 |
 
 ### code/ 代码文件索引
 - `table-find.xpp` / `table-exist.xpp` / `table-fk-method.xpp` / `table-initfrom.xpp`：用户口述表方法样板

@@ -52,7 +52,7 @@
 | 问题 | 决策 | 入口 |
 |---|---|---|
 | 逻辑挂在标准对象上？ | CoC 扩展（表/类/窗体）或事件处理器（独立类） | `assets/class-templates/` |
-| 新业务入口？ | SysOperation（单线程）/ BON 集成模式 | `assets/class-templates/README.md` 场景表 |
+| 新业务入口？ | SysOperation（单线程）/ 项目既有集成框架（框架细节属项目经验，不在本规范包） | `assets/class-templates/README.md` 场景表 |
 | 需要参考标准代码吗？ | 见"标准代码定位"节 | 本文档下方 |
 | 需要逻辑收口吗？ | 多调用点的公共逻辑下沉服务类；构造禁 switch → SysExtension/Enum 属性派发 | `references/code-quality.md` |
 

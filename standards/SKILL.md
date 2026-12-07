@@ -9,8 +9,8 @@ description: HSO-INT FTECH03 Development standards v2.0 固化。当任务涉及
 - **对象前缀**: HSO
 - **代码规范档位**: HSO
 - **初始化时间**: 2026-12-02 09:08
-- 档位含义：HSO = 完整规范 + 全部"HSO 项目覆盖项"（fields-and-edt.md 的 IgnoreEDTRelation 惯例、BON 集成模式、THK_BBG 标本引用、标签 en-US/zh-Hant 成对）；
-  Minimal = 仅通用 FTECH03 规范，跳过所有标注"HSO 项目覆盖项"的规则；模板仍按 assets/ 选用，但示例中的 HSO/THK 标本引用只作参考。
+- 档位含义：HSO = 完整规范 + 全部"HSO 档位覆盖项"（fields-and-edt.md 的 IgnoreEDTRelation 惯例、THK_BBG 标本引用、标签 en-US/zh-Hant 成对）；HSO 是公司简称，档位为公司级规范，不含任何单一项目的框架细节。
+  Minimal = 仅通用 FTECH03 规范，跳过所有标注"HSO 档位覆盖项"的规则；模板仍按 assets/ 选用，但示例中的 HSO/THK 标本引用只作参考。
 
 # D365FO 开发规范（HSO-INT FTECH03 v2.0 默认规则）
 
@@ -39,7 +39,7 @@ description: HSO-INT FTECH03 Development standards v2.0 固化。当任务涉及
 | **新建查询 / 查询扩展** | ① `assets/query-templates/README.md`（形态决策）→ ② Simple：`AxQuerySimpleTemplate`；Union：`AxQueryUnionTemplate`（字段逐一对齐）；扩展：`AxQuerySimpleExtensionTemplate` | 元数据查询还是代码动态？Union 字段对齐了吗？扩展是给标准查询加什么？ |
 | **新建开发项目** | ① `assets/project-templates/README.md`（启动清单+命名）→ ② 对照 `AxProjectTemplate.rnrproj.xml` 核对设置（Model/DBSyncInBuild/CrossReferences；GUID 必须 VS 生成） | 属于哪个模型？命名（人名还是任务号）？有表结构变更吗（DBSyncInBuild）？ |
 | **新建视图** | ① `assets/query-templates/README.md` 视图硬规则 → ② 复用已有查询：`AxViewQueryBasedTemplate`（首选）；内联连接：`AxViewMetadataTemplate`（显式关系三元组） | 已有 AxQuery 可复用吗？派生值可过滤吗（可计算列 vs display）？供 BI/OData 用吗？ |
-| **新建集成接口（BON 框架）** | ① 项目内框架既有类（契约/Staging/Service/Attribute 模式）→ ② 表模板（Staging=Transaction 型）→ ③ 字段规则 | 数据类型/报文结构？来源系统字段名映射？ |
+| **新建集成接口** | 按项目既有集成框架的既有模式实现（框架细节属项目经验，不在本规范包）→ 表模板（Staging=Transaction 型）→ 字段规则 | 数据类型/报文结构？来源系统字段名映射？ |
 | **批处理功能** | 单线程：`assets/class-templates/AxClassSysOperationTemplate.axclass.xml` → `references/frameworks.md`（Feature Management） | 需要批处理吗？是否 Feature 控制？**多线程并行不提供模板**（属实现经验，不在本规范包范围），需要时按 `references/code-quality.md` 代码放置规则自行实现 |
 | **文件上传 / Excel 导入** | 无模板（属实现经验，不在本规范包范围）；按 `references/code-quality.md` 代码放置规则自行实现 | 文件类型（xlsx/csv）？逐行容错还是全有或全无？列映射与目标表？ |
 | **提交/评审代码** | ① `references/devops-and-review.md` → ② 交付自检清单 | work item 编号？单 changeset 单 work item？ |

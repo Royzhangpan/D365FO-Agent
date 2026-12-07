@@ -22,8 +22,8 @@
 3. 该 EDT 用于某表主键字段时，其 `References` 节点必须指向该表（FTECH03 强制）。
 4. 长度按业务上限设置，宁短勿长但留余量；不用空配置键。
 
-## 关系与项目覆盖项
-- EDT 自带 Table References 会生成隐式字段关系；**HSO 项目覆盖项：字段上写 `IgnoreEDTRelation Yes`，改用表级显式 `Relations`（`AxTableRelation` + `OnDelete`），更可控**。无项目特别说明时默认遵循此项目惯例。
+## 关系与档位覆盖项
+- EDT 自带 Table References 会生成隐式字段关系；**HSO 档位覆盖项（公司级惯例）：字段上写 `IgnoreEDTRelation Yes`，改用表级显式 `Relations`（`AxTableRelation` + `OnDelete`），更可控**。无项目特别说明时默认遵循此公司惯例。
 - 复用来源表的 EDT 时，关系指向仍是来源主表——若当前表需要指向别的表，用显式 Relations 表达。
 
 ## 禁止事项

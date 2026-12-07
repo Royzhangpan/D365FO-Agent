@@ -6,7 +6,6 @@
 | 订阅标准委托/事件（CoC 不可行时才用） | `AxClassEventHandlerTemplate.axclass.xml` | `HSO<原对象><Type>_EH`，独立成类，不与扩展类混放 |
 | SysOperation 批处理功能 | `AxClassSysOperationTemplate.axclass.xml`（含 Service + Contract 双骨架） | 契约：`HSO<Xxx>Contract`；服务：`HSO<Xxx>Service`（extends SysOperationServiceBase） |
 | 数据契约（服务/集成的 JSON 入参） | `AxClassDataContractTemplate.axclass.xml` | `HSO<Xxx>DataContract`；集合成员必须 `[AifCollectionType]` |
-| BON 集成新增接口类型 | 按 HSO 模型既有模式：契约类（DataMember 与 Staging 字段同名）→ Staging 表（Transaction 型模板）→ 服务类继承 `HSOBONIntegrationServiceBase` + 挂 `HSOBONIntegrationAttribute` → `HSOBONIntegrationService` 加入口方法 | `HSOBONIntegration_<类型>` / `HSOBON<类型>DataContract` / `HSOBON<类型>Staging` |
 
 ## 使用规则
 

@@ -63,7 +63,6 @@
 - 事件处理器独立成类；尽量不用事件处理器。
 - 用 `const`（常量）替代宏（宏已不推荐）。
 - 新建类一律用模板 `assets/class-templates/`（README 按场景选）：COC 扩展 / 事件处理器 / SysOperation 双件套 / 数据契约；COC 包装签名完全一致、默认值不写进签名、`next` 强制。
-- BON 集成新增接口类型按 HSO 模型既有模式：契约（DataMember 与 Staging 字段同名）→ Staging 表 → 服务类挂 `HSOBONIntegrationAttribute` → `HSOBONIntegrationService` 加入口方法（集合参数必须 `[AifCollectionType]`）。
 
 ## 查询（Query）
 - 固定取数用 AxQuery 元数据；动态过滤在代码里 clone 后追加（SysDa/SysQuery），不写死在元数据。
