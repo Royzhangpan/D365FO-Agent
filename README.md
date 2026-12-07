@@ -14,13 +14,23 @@ D365FO 开发配置的两套打包，**单仓库双目录、内容与两套 zip 
 ## 新环境初始化
 
 ```powershell
-# 1. 安装标准 skill（交互确认 Model 与规范档位）
+# 1. 安装标准 skill（交互确认：项目名称 / 是否采用 HSO 规范 / 是否用 HSO 作前缀 / Model）
 standards\scripts\Init-DevStandards.ps1            # 或 -ZipPath 指定 zip
 # 2. 环境就绪自检（sqlcmd / DYNAMICSXREFDB / PackagesLocalDirectory）
 standards\scripts\Verify-DevEnvironment.ps1
 # 3. 安装经验库（无交互，自动备份）
 experience\scripts\Init-CodingExperience.ps1
 ```
+
+初始化必须逐项问用户，不得默认：
+
+| 问题 | 回答影响 |
+|---|---|
+| **项目名称**（如 Bluebell） | 写入「项目名称」；项目级经验归档到 `knowledge\...\projects\<项目名>\` |
+| **是否采用 HSO 标准规范** | Y → 档位 `HSO`；N → 必须提供自有规范文档路径（校验存在），档位记 `External` 并以该文档为准；留空则降级 `Minimal` |
+| **是否使用 HSO 作为前缀** | Y → 前缀 `HSO`；N → 由用户给出前缀（写入「对象前缀」） |
+
+Model（代码所属 AOT 模型）单独确认，默认取项目名称；非交互模式用参数：`-ProjectName Bluebell -Model HSO -Prefix HSO -Profile HSO`；自有文档模式用 `-Profile External -StandardsDoc D:\docs\standard.md`。
 
 ## 更新流程
 
