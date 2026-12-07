@@ -40,8 +40,8 @@ description: HSO-INT FTECH03 Development standards v2.0 固化。当任务涉及
 | **新建开发项目** | ① `assets/project-templates/README.md`（启动清单+命名）→ ② 对照 `AxProjectTemplate.rnrproj.xml` 核对设置（Model/DBSyncInBuild/CrossReferences；GUID 必须 VS 生成） | 属于哪个模型？命名（人名还是任务号）？有表结构变更吗（DBSyncInBuild）？ |
 | **新建视图** | ① `assets/query-templates/README.md` 视图硬规则 → ② 复用已有查询：`AxViewQueryBasedTemplate`（首选）；内联连接：`AxViewMetadataTemplate`（显式关系三元组） | 已有 AxQuery 可复用吗？派生值可过滤吗（可计算列 vs display）？供 BI/OData 用吗？ |
 | **新建集成接口（BON 框架）** | ① 项目内框架既有类（契约/Staging/Service/Attribute 模式）→ ② 表模板（Staging=Transaction 型）→ ③ 字段规则 | 数据类型/报文结构？来源系统字段名映射？ |
-| **批处理功能** | ① 单线程：`assets/class-templates/AxClassSysOperationTemplate.axclass.xml`；多线程：`AxClassMultiThreadBatch{Service,Controller,Contract}Template`（三件套）→ ② `references/frameworks.md`（Feature Management） | 需要批处理吗？是否 Feature 控制？多线程需确认并行度与 batchSize（每线程记录数） |
-| **文件上传 / Excel 导入** | `assets/class-templates/AxClassFileUpload{Service,UIBuilder,Contract,Controller}Template`（四件套） | 文件类型（xlsx/csv）？逐行容错还是全有或全无？列映射与目标表？ |
+| **批处理功能** | 单线程：`assets/class-templates/AxClassSysOperationTemplate.axclass.xml` → `references/frameworks.md`（Feature Management） | 需要批处理吗？是否 Feature 控制？**多线程并行不提供模板**（属实现经验，不在本规范包范围），需要时按 `references/code-quality.md` 代码放置规则自行实现 |
+| **文件上传 / Excel 导入** | 无模板（属实现经验，不在本规范包范围）；按 `references/code-quality.md` 代码放置规则自行实现 | 文件类型（xlsx/csv）？逐行容错还是全有或全无？列映射与目标表？ |
 | **提交/评审代码** | ① `references/devops-and-review.md` → ② 交付自检清单 | work item 编号？单 changeset 单 work item？ |
 | **调试报错** | ① `references/devops-and-review.md` 调试节 | 批处理还是交互？批处理附加 Batch.exe |
 
@@ -57,7 +57,7 @@ description: HSO-INT FTECH03 Development standards v2.0 固化。当任务涉及
 | `references/devops-and-review.md` | Task/Changeset/check-in/回滚/Shelveset/评审/调试 |
 | `references/development-workflow.md` | 接需求四阶段分析流程 + TDD 审核门禁 + DYNAMICSXREFDB 定位（SQL 全文在 `references/code-examples/xref-recipes.sql`） |
 | `assets/table-templates/` | 6 个表模板 + 枚举/EDT 模板 + README 场景对照表 |
-| `assets/class-templates/` | COC 扩展 / 事件处理器 / SysOperation（Contract+Service）/ 数据契约 / 多线程批处理三件套 / 文件上传四件套模板 + README |
+| `assets/class-templates/` | COC 扩展 / 事件处理器 / SysOperation（Contract+Service）/ 数据契约 模板 + README |
 | `assets/form-templates/` | 参数（TOC）/ 主数据 / 单据头行 / 多记录设置 4 种 Pattern 模板 + README |
 | `assets/menu-templates/` | 三类菜单项 + Maintain/View 成对权限 + 模块菜单模板 + README |
 | `assets/query-templates/` | Simple / Union / 查询扩展 / 视图（查询引用式+内联式）模板 + README |

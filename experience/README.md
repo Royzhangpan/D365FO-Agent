@@ -73,6 +73,8 @@ knowledge/d365fo-coding-experience/
 | `basic/table/table-buffer.md` | 表缓冲区运行时语义（表变量引用/data()/buf2buf / 临时表 setTmp/TTS/doInsert） |
 | `basic/table/table-relations.md` | 表关联与删除（Relations / 多态与通用关联 / DeleteActions 四类型） |
 | `basic/class/sysoperation-batch.md` | SysOperation 批处理与数据清理作业（菜单项双件套惯例 / Validatable+Initializable 接口 / 契约参数基础类型+Attribute / 清理删除策略 / 元数据检索坑点） |
+| `basic/class/multi-thread-batch.md` | 多线程批处理三件套（分组 RecId 经 `parmRecordRecIds` 挂任务实例 / 枚举器只消费一次并补尾组 / `this.batchInfo()` 判批处理 / batchSize 与并行度 / 三件套模板在 `code/`） |
+| `basic/class/file-upload.md` | 文件上传 / Excel 导入四件套（`pack()`/`unpack()` 传容器 / OK 按钮上传完成前禁用 / 固定同步运行 / 逐行事务+重试守卫 / 四件套模板在 `code/`） |
 | `basic/common/cross-company.md` | 跨公司（changeCompany 清缓存 / crossCompany / 虚拟公司共享规则） |
 | `basic/common/invent-dimension.md` | 新增/扩展库存维度（跨 EDT / 维度值表 / InventDim / 库存表 / 宏 / InventDimCtrl_Frm / 升级脚本的改动清单；宏漏改与缓存不清等坑） |
 | `basic/form/form-methods.md` | 窗体方法与全局实例（element/`_ds`/`_q`/`_qR` 隐式 API、方法清单与触发时机、编码位置分工） |
