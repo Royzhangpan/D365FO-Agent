@@ -25,11 +25,13 @@ description: HSO-INT FTECH03 Development standards v2.0 固化。当任务涉及
 3. **命名必须带前缀**（默认前缀 `HSO`，项目另有前缀说明时替换之）。所有新建 AOT 对象前缀化；扩展对象的嵌套新元素也要前缀。
 4. **代码必须在编译零错误零警告、BP 检查通过后才能交付**。
 5. **代码示例外置省 token**：SQL/代码片段一律独立文件（`references/code-examples/`、模板 XML、`assets/project-templates/AxProjectTemplate.rnrproj.xml`），文档只存文件名与要点说明——需要写代码时才读对应文件，不整文档加载。
+6. **先确认项目名，再动代码**：任何写代码 / 创建或修改 AOT 元素 / 改元数据之前，第一件事是向用户报出当前项目名并请其确认（"当前项目：Bluebell，是否继续？"）。**用户未指定项目 → 按新项目处理**：在 `knowledge\d365fo-coding-experience\projects\<项目名>\` 下建 `basic\` 与 `business\`，并把它记入"项目配置"；本次**所有修改项**（元素清单、TDD、项目级经验条目、决策记录）全部归入该项目目录，未归属项目的产出不得交付。
 
 ## 任务路由索引（先查这里，再按序加载资产）
 
 | 开发任务 | 按序加载 | 关键提问（动手前向用户确认） |
 |---|---|---|
+| **动手前（所有任务的前置，最高优先）** | 先报「当前项目：<项目名>」并请用户确认，再进入下方任一任务行；用户未指定 → 按新项目处理（建 `projects\<项目名>\basic` + `business`，改动项全部归入，并把项目名写入配置） | **当前项目名是什么？**（"项目配置"里的项目名称只是默认值；换项目必须当场确认并更新配置，不得沿用旧项目名） |
 | **接到需求（FDD/简述）** | ① `references/development-workflow.md`（四阶段分析 → 元素清单 → **TDD 文档提审**）→ ② **等用户审核通过**后才按清单逐项走下表各任务行 | 业务对象？标准里有没有同款（新建 vs 扩展路线）？触发方式？权限边界？**TDD 审核通过了吗（未通过禁止创建元素/写代码）**？ |
 | **创建新表** | ① `assets/table-templates/README.md`（选模板）→ ② 复制对应 `Tbl*.axtable.xml` → ③ `references/fields-and-edt.md`（字段）→ ④ `AxEnumTemplate` / `AxEdtTemplate`（如需新枚举/EDT）→ ⑤ `references/naming-and-elements.md` 表节 → ⑥ 交付自检清单 | 表的使用场景/业务用途？（决定 TableGroup+CacheLookup）每法人一记录还是多法人？字段来源表？ |
 | **新增表字段** | ① `references/fields-and-edt.md` → ② 需新 EDT 则 `AxEdtTemplate.axedt.xml` → ③ 需新枚举则 `AxEnumTemplate.axenum.xml` | 字段是否来源于其他表？（来源表→直接复用其 EDT） |
@@ -95,6 +97,7 @@ description: HSO-INT FTECH03 Development standards v2.0 固化。当任务涉及
 - [ ] 无注释掉的死代码；方法有 XML 文档注释；代码放置位置符合规则（UI 代码留窗体，业务逻辑进类）
 - [ ] 变更集只含单一 work item 的改动，注释格式正确
 - [ ] TDD 已通过用户审核；实现与 TDD 元素清单一致（偏差已在 TDD 中补审）
+- [ ] 项目名已向用户确认；本次所有修改项（元素清单/TDD/项目级经验/决策记录）已归入 `projects\<项目名>\`，未指定项目时已按新项目建目录
 
 ## 冲突处理
 

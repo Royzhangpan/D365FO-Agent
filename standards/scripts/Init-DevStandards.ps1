@@ -113,7 +113,11 @@ if ($ProjectName -match '[\\/:*?"<>|]') { throw "Project name contains invalid p
 $projectState = if ($knownProjects -contains $ProjectName) {
     "existing -> projects\$ProjectName\"
 } else {
-    "NEW -> projects\$ProjectName\ (folder is created on first use)"
+    # new project: create its knowledge folders now so every later change item lands there
+    foreach ($sub in @('basic', 'business')) {
+        New-Item -ItemType Directory -Force -Path (Join-Path $projectsRoot (Join-Path $ProjectName $sub)) | Out-Null
+    }
+    "NEW -> projects\$ProjectName\ (basic/business created)"
 }
 
 # 3.2 adopt HSO standards?  N -> the user must supply their own standards document
