@@ -66,7 +66,7 @@ description: HSO-INT FTECH03 Development standards v2.0 固化。当任务涉及
 | `assets/menu-templates/` | 三类菜单项 + Maintain/View 成对权限 + 模块菜单模板 + README |
 | `assets/query-templates/` | Simple / Union / 查询扩展 / 视图（查询引用式+内联式）模板 + README |
 | `assets/project-templates/` | `.rnrproj` 骨架（17 标准文件夹 + 构建设置注释）+ README（新项目启动清单、命名惯例） |
-| `scripts/` | Export-DevStandards.ps1（导出标准包）/ Init-DevStandards.ps1（初始化：确认项目名称 + 是否采用 HSO 规范（否则要求自有规范文档）+ 是否用 HSO 作前缀 + Model）/ Verify-DevEnvironment.ps1（新环境就绪自检：skill 配置/sqlcmd/XREF 连通与模型收录量/PackagesLocalDirectory/repos） |
+| `scripts/` | Export-DevStandards.ps1（导出标准包）/ Init-DevStandards.ps1（初始化：列出经验库已收录项目供选号，也可录入新项目；确认是否采用 HSO 规范（否则要求自有规范文档）+ 是否用 HSO 作前缀 + Model）/ Verify-DevEnvironment.ps1（新环境就绪自检：skill 配置/sqlcmd/XREF 连通与模型收录量/PackagesLocalDirectory/repos） |
 
 ## 新建表流程（强制使用模板）
 

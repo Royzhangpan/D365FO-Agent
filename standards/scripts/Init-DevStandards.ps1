@@ -26,6 +26,8 @@ param(
     [string]$ZipPath,
     [string]$SourceDir,                                   # alternative to -ZipPath
     [string]$SkillsRoot = "$env:USERPROFILE\.codebuddy\skills",
+    [string]$ExperienceRoot = "$env:USERPROFILE\.codebuddy\knowledge\d365fo-coding-experience",
+                                                          # scanned for already-recorded projects
     [string]$ProjectName,                                 # e.g. Bluebell -> projects/<ProjectName>/
     [string]$Model,                                       # AOT model, e.g. HSO / Contoso
     [string]$Prefix,                                      # object prefix, default: HSO
@@ -77,13 +79,42 @@ $agentMode = $PSBoundParameters.ContainsKey('ProjectName') -or
              $PSBoundParameters.ContainsKey('Prefix') -or
              $PSBoundParameters.ContainsKey('Profile')
 
-# 3.1 project name - always required
+# 3.1 project name - always required; list recorded projects, allow a new one
+$projectsRoot  = Join-Path $ExperienceRoot 'projects'
+$knownProjects = @()
+if (Test-Path -LiteralPath $projectsRoot) {
+    $knownProjects = @(Get-ChildItem -LiteralPath $projectsRoot -Directory -ErrorAction SilentlyContinue |
+                       Sort-Object Name | Select-Object -ExpandProperty Name)
+}
 if (-not $ProjectName) {
-    do { $ProjectName = Read-Host 'Project name (e.g. Bluebell; project knowledge goes to projects\<name>\)' }
+    Write-Host ''
+    if ($knownProjects.Count -gt 0) {
+        Write-Host 'Projects already recorded in the experience base:' -ForegroundColor Cyan
+        for ($i = 0; $i -lt $knownProjects.Count; $i++) {
+            Write-Host ('  {0}. {1}' -f ($i + 1), $knownProjects[$i])
+        }
+        Write-Host '  Enter a number to pick one, or type a NEW project name.' -ForegroundColor DarkGray
+    }
+    else {
+        Write-Host 'No project recorded yet in the experience base - type a new project name.' -ForegroundColor DarkGray
+    }
+    do { $ProjectName = Read-Host 'Project name' }
     while (-not $ProjectName.Trim())
+
+    $ProjectName = $ProjectName.Trim()
+    $pick = 0
+    if ([int]::TryParse($ProjectName, [ref]$pick) -and
+        $pick -ge 1 -and $pick -le $knownProjects.Count) {
+        $ProjectName = $knownProjects[$pick - 1]
+    }
 }
 $ProjectName = $ProjectName.Trim()
 if ($ProjectName -match '[\\/:*?"<>|]') { throw "Project name contains invalid path characters: $ProjectName" }
+$projectState = if ($knownProjects -contains $ProjectName) {
+    "existing -> projects\$ProjectName\"
+} else {
+    "NEW -> projects\$ProjectName\ (folder is created on first use)"
+}
 
 # 3.2 adopt HSO standards?  N -> the user must supply their own standards document
 if (-not $Profile) {
@@ -182,7 +213,7 @@ else {
 
 Write-Host ''
 Write-Host 'Project configuration written into SKILL.md:' -ForegroundColor Green
-Write-Host "  Project : $ProjectName"
+Write-Host "  Project : $ProjectName  [$projectState]"
 Write-Host "  Model   : $Model"
 Write-Host "  Prefix  : $Prefix"
 Write-Host "  Profile : $Profile"

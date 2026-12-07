@@ -26,7 +26,7 @@ experience\scripts\Init-CodingExperience.ps1
 
 | 问题 | 回答影响 |
 |---|---|
-| **项目名称**（如 Bluebell） | 写入「项目名称」；项目级经验归档到 `knowledge\...\projects\<项目名>\` |
+| **项目名称**（如 Bluebell） | 先列出 `knowledge\...\projects\` 下已收录的项目，输入编号直接选取；也可输入新项目名（自动标记 NEW，首次使用时创建目录）。写入「项目名称」，项目级经验归档到 `knowledge\...\projects\<项目名>\` |
 | **是否采用 HSO 标准规范** | Y → 档位 `HSO`；N → 必须提供自有规范文档路径（校验存在），档位记 `External` 并以该文档为准；留空则降级 `Minimal` |
 | **是否使用 HSO 作为前缀** | Y → 前缀 `HSO`；N → 由用户给出前缀（写入「对象前缀」） |
 
